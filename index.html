@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>CLANKDOWN · Mechs &amp; Mayhem</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e1418'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%232fd0c6'/%3E%3C/svg%3E"/>
+<link rel="stylesheet" href="./style.css"/>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ ROBOT PICK SCREEN ============ -->
+  <section id="selectScreen" class="screen">
+    <div class="workshop-bg"></div>
+    <header class="topbar">
+      <button class="icon-btn" id="backBtn" aria-label="Back">&#8592;</button>
+      <h1 class="screen-title">ROBOTS</h1>
+      <div class="currency">
+        <span class="trophy">&#127942; <b id="trophyCount">0</b> of 88</span>
+        <span class="coin">&#127974; <b>10,545</b></span>
+      </div>
+    </header>
+
+    <div class="select-body">
+      <div class="info-col">
+        <h2 id="selName" class="robot-name">TENDERISER</h2>
+        <div class="badge-row">
+          <span class="badge red" id="selWIcon">T</span>
+          <div><small>Weapon</small><b id="selWeapon">Mallet</b></div>
+        </div>
+        <div class="badge-row">
+          <span class="badge blue">&#187;</span>
+          <div><small>Body</small><b id="selBody">Cleaver &middot; Chopping board</b></div>
+        </div>
+        <div class="badge-row">
+          <span class="badge yellow">&#9733;</span>
+          <div><small>Ability</small><b id="selAbility">Ground Slam</b></div>
+        </div>
+        <p id="selDesc" class="robot-desc"></p>
+      </div>
+
+      <div class="preview-col">
+        <canvas id="previewCanvas" width="560" height="380"></canvas>
+      </div>
+
+      <div class="stats-col" id="statsList"></div>
+    </div>
+
+    <div class="roster-row" id="roster"></div>
+
+    <div class="choose-wrap">
+      <p class="tip">Drive with the stick. Swing your weapon, boost, block &mdash; and use your robot's special ability.</p>
+      <button id="chooseBtn" class="choose-btn">CHOOSE</button>
+    </div>
+  </section>
+
+  <!-- ============ BATTLE SCREEN ============ -->
+  <section id="battleScreen" class="screen hidden">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="hud">
+      <div class="hud-side">
+        <div class="portrait"><canvas id="hudPlayerArt" width="160" height="130"></canvas></div>
+        <div class="hud-bars">
+          <div class="hud-name"><b id="hudPName">TENDERISER</b><span>You</span></div>
+          <div class="bar hp teal"><i id="pHp"></i></div>
+          <div class="bar sm yellow"><i id="pShield"></i></div>
+          <div class="bar sm blue"><i id="pBoost"></i></div>
+          <div class="hud-tags"><span class="tag yellow">Shield</span><span class="tag blue">Boost</span></div>
+        </div>
+      </div>
+
+      <div class="timer" id="timer">2:00</div>
+
+      <div class="hud-side hud-right">
+        <div class="portrait boss"><canvas id="hudBossArt" width="160" height="130"></canvas></div>
+        <div class="hud-bars">
+          <div class="hud-name right"><span>Boss</span><b id="hudBName">KISSING GATE</b></div>
+          <div class="bar hp green"><i id="bHp"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="icon-btn pause-btn" id="pauseBtn" aria-label="Pause">&#10074;&#10074;</button>
+
+    <div class="controls">
+      <div class="joy-zone" id="joyZone">
+        <div class="joy-base" id="joyBase"><div class="joy-knob" id="joyKnob"></div></div>
+      </div>
+      <div class="actions">
+        <button class="act shield" id="btnShield" aria-label="Shield">&#128737;</button>
+        <button class="act boost" id="btnBoost" aria-label="Boost">&#187;</button>
+        <button class="act weapon" id="btnWeapon" aria-label="Swing weapon"><span id="weaponGlyph">T</span></button>
+        <button class="act ability" id="btnAbility" aria-label="Ability">&#9733;<small id="abilityCd" class="hidden"></small></button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="pauseOverlay">
+      <h2>PAUSED</h2>
+      <p>Keyboard: WASD drive &middot; J swing &middot; K boost &middot; L shield &middot; U ability</p>
+      <div class="row">
+        <button class="btn" id="resumeBtn">RESUME</button>
+        <button class="btn alt" id="quitBtn">ROBOTS</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="resultOverlay">
+      <h2 id="resTitle">VICTORY</h2>
+      <p id="resText"></p>
+      <div class="row">
+        <button class="btn" id="rematchBtn">REMATCH</button>
+        <button class="btn alt" id="toRobotsBtn">ROBOTS</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script src="./game.js"></script>
+</body>
+</html>
