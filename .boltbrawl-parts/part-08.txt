@@ -1,0 +1,292 @@
+    const shade = ctx.createLinearGradient(0, 0, 0, h);
+    shade.addColorStop(0, 'rgba(0,0,0,.32)');
+    shade.addColorStop(0.12, 'rgba(0,0,0,0)');
+    shade.addColorStop(0.82, 'rgba(0,0,0,0)');
+    shade.addColorStop(1, 'rgba(0,0,0,.38)');
+    ctx.fillStyle = shade; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 12; i++) {
+      const x = Math.random() * w, y = Math.random() * h, l = 20 + Math.random() * 90;
+      ctx.strokeStyle = 'rgba(25,20,15,' + rand(0.08, 0.25).toFixed(2) + ')';
+      ctx.lineWidth = rand(1, 3);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + rand(-8, 8), y + l); ctx.stroke();
+    }
+  });
+  containerLabelTex = makeCanvasTexture(512, 128, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '900 84px Impact, "Arial Narrow", sans-serif';
+    ctx.fillStyle = 'rgba(244,241,234,.9)';
+    ctx.fillText('BOLT LINE', 14, 82);
+    ctx.font = '700 26px "Arial Narrow", Arial, sans-serif';
+    ctx.fillStyle = 'rgba(244,241,234,.66)';
+    ctx.fillText('DRY CARGO · BB-07', 18, 116);
+    ctx.fillStyle = 'rgba(62,214,224,.85)'; ctx.fillRect(320, 40, 170, 8);
+  });
+}
+
+let containerLabelMat = null;
+
+function makeContainer(x, z, rotY, baseY, colors, opts = {}) {
+  const L = 6.2, H = 2.6, D = 2.45;
+  const g = new THREE.Group();
+  g.position.set(x, baseY, z);
+  g.rotation.y = rotY;
+  colors.forEach((color, s) => {
+    const y0 = s * (H + 0.02);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(L, H, D), containerMat(color));
+    body.position.y = y0 + H / 2;
+    g.add(body);
+    for (const fy of [y0 + 0.075, y0 + H - 0.075]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(L + 0.08, 0.13, D + 0.08), MAT.frame);
+      bar.position.y = fy;
+      g.add(bar);
+    }
+    if (opts.rods) {
+      for (const rz of [-0.46, 0.46]) {
+        const rod = new THREE.Mesh(new THREE.BoxGeometry(0.05, H - 0.34, 0.075), MAT.railMid);
+        rod.position.set(L / 2 + 0.03, y0 + H / 2, rz);
+        g.add(rod);
+      }
+      for (const ry of [y0 + 0.7, y0 + H - 0.7]) {
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.7), MAT.railMid);
+        handle.position.set(L / 2 + 0.055, ry, 0.22);
+        g.add(handle);
+      }
+    }
+    if (opts.labels) {
+      if (!containerLabelMat) {
+        containerLabelMat = new THREE.MeshBasicMaterial({ map: containerLabelTex, transparent: true, opacity: 0.58, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      }
+      for (const side of [-1, 1]) {
+        const lab = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 0.675), containerLabelMat);
+        lab.position.set(-0.65, y0 + 1.62, side * (D / 2 + 0.012));
+        lab.rotation.y = side > 0 ? 0 : Math.PI;
+        lab.renderOrder = 2;
+        g.add(lab);
+      }
+    }
+  });
+  scene.add(g);
+  return g;
+}
+
+function buildContainers() {
+  buildContainerTextures();
+  // South yard, behind the crowd (these show stencils and door rods).
+  makeContainer(-12.5, 23.2, 0, -0.15, ['#A3423B', '#1C3A5E'], { labels: true, rods: true });
+  makeContainer(-4.4, 25.2, Math.PI / 2, -0.15, ['#1F6D78'], { labels: false, rods: true });
+  makeContainer(5.4, 23.4, 0, -0.15, ['#C7C1B4', '#235E69'], { labels: true, rods: true });
+  makeContainer(14.2, 25.4, Math.PI / 2, -0.15, ['#264A70'], { labels: false, rods: true });
+  makeContainer(-21.0, 23.0, 0, -0.15, ['#264A70', '#A3423B'], { labels: false, rods: false });
+  // West yard.
+  makeContainer(-25.6, -5.5, Math.PI / 2, -0.15, ['#A3423B', '#20364F'], {});
+  makeContainer(-26.9, 3.7, Math.PI / 2, -0.15, ['#2E6C77'], {});
+  makeContainer(-24.7, 9.6, 0, -0.15, ['#B9B4A8'], {});
+  // North pier, behind the crane.
+  makeContainer(-18.0, -35.0, 0, -0.1, ['#A3423B', '#20364F'], {});
+  makeContainer(-9.8, -35.2, 0, -0.1, ['#1F6D78'], {});
+  makeContainer(0.8, -35.0, 0, -0.1, ['#C7C1B4', '#254B73'], {});
+  makeContainer(8.8, -35.3, 0, -0.1, ['#264A70'], {});
+  makeContainer(17.2, -35.0, 0, -0.1, ['#A3423B'], {});
+  makeContainer(25.8, -36.4, 0, -0.1, ['#1F6D78', '#C7C1B4'], {});
+  makeContainer(-27.0, -37.0, 0, -0.1, ['#264A70'], {});
+  makeContainer(36.5, -39.0, 0.1, -0.1, ['#A3423B'], {});
+}
+
+function makeGantryCrane(cx, cz, rotY, scale, detail) {
+  const g = new THREE.Group();
+  g.position.set(cx, -0.1, cz);
+  g.rotation.y = rotY;
+  g.scale.setScalar(scale);
+  const legH = 15.5;
+  const legGeo = new THREE.BoxGeometry(0.62, legH, 0.62);
+
+  for (const sx of [-5.2, 5.2]) for (const sz of [-3.2, 3.2]) {
+    const leg = new THREE.Mesh(legGeo, MAT.crane);
+    leg.position.set(sx, legH / 2, sz);
+    g.add(leg);
+  }
+  for (const sz of [-3.2, 3.2]) {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.55, 0.55), MAT.crane);
+    beam.position.set(0, legH + 0.06, sz); g.add(beam);
+  }
+  for (const sx of [-5.2, 5.2]) {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 6.6), MAT.crane);
+    beam.position.set(sx, legH + 0.2, 0); g.add(beam);
+    makeStrut(g, [sx, 0.35, -3.2], [sx, 7.9, 3.2], 0.15, MAT.crane);
+    makeStrut(g, [sx, 7.9, -3.2], [sx, 0.35, 3.2], 0.15, MAT.crane);
+  }
+  for (const sz of [-3.2, 3.2]) {
+    makeStrut(g, [-5.2, 0.3, sz], [0, 7.6, sz], 0.16, MAT.crane);
+    makeStrut(g, [5.2, 0.3, sz], [0, 7.6, sz], 0.16, MAT.crane);
+  }
+
+  const boomLen = 30, boomZ = 7.0, boomY = 17.4;
+  for (const sx of [-1.15, 1.15]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.56, boomLen), MAT.crane);
+    rail.position.set(sx, boomY, boomZ); g.add(rail);
+  }
+  for (let z = -8; z <= 22.01; z += 3.75) {
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 0.2), MAT.crane);
+    tie.position.set(0, boomY + 0.31, z); g.add(tie);
+  }
+  makeStrut(g, [-1.15, boomY + 0.3, 0], [0, 19.6, 0], 0.14, MAT.crane);
+  makeStrut(g, [1.15, boomY + 0.3, 0], [0, 19.6, 0], 0.14, MAT.crane);
+  makeStrut(g, [0, 19.6, 0], [0, boomY + 0.3, 8.2], 0.075, MAT.railMid);
+  makeStrut(g, [0, 19.6, 0], [0, boomY + 0.3, -8.0], 0.075, MAT.railMid);
+
+  // Red beacon: one shared sprite and a pulsing material.
+  const beaconMat = new THREE.MeshStandardMaterial({ color: 0x3a0f0c, emissive: 0xff5a4f, emissiveIntensity: 2.4, roughness: 0.35 });
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), beaconMat);
+  beacon.position.set(0, 19.74, 0); g.add(beacon);
+  const bglow = glowSprite(0xff5a4f, 2.5, 0.7);
+  bglow.position.set(0, 19.78, 0); g.add(bglow);
+  beaconLights.push({ mat: beaconMat, sprite: bglow, phase: rand(0, 6.28) });
+
+  // Boom flood lamps facing the arena.
+  for (const sx of [-1.15, 1.15]) {
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.26, 0.34), MAT.lampHot);
+    lamp.position.set(sx, boomY - 0.5, 15.2); g.add(lamp);
+    const gl = glowSprite(0xdff3ff, 2.6, 0.55);
+    gl.position.set(sx, boomY - 0.55, 15.65); g.add(gl);
+  }
+
+  if (detail) {
+    const tz = 8.2;
+    const trolley = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.7, 2.0), MAT.craneAccent);
+    trolley.position.set(0, boomY - 0.62, tz); g.add(trolley);
+    for (const sx of [-0.7, 0.7]) {
+      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 8.8, 6), MAT.railMid);
+      cable.position.set(sx, (boomY - 0.95 + 7.8) / 2, tz); g.add(cable);
+    }
+    const spreader = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.22, 2.25), MAT.frame);
+    spreader.position.set(0, 7.7, tz); g.add(spreader);
+    const hc = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.05, 2.05), containerMat('#1f6d78'));
+    hc.position.set(0, 6.55, tz); g.add(hc);
+    for (const hy of [5.54, 7.55]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(4.07, 0.14, 2.12), MAT.frame);
+      bar.position.set(0, hy, tz); g.add(bar);
+    }
+    // A few diagonal rods on the hanging box so it reads as a real container.
+    for (const sx of [-1.6, -1.0, -0.4, 0.4, 1.0, 1.6]) {
+      const rod = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.9, 0.04), MAT.frame);
+      rod.position.set(sx, 6.55, tz + 1.04); g.add(rod);
+    }
+  }
+  scene.add(g);
+  return g;
+}
+
+function buildCranes() {
+  makeGantryCrane(-6, -36.5, 0, 1.0, true);
+  makeGantryCrane(27, -46, 0.22, 0.86, false);
+}
+
+function makeMast(x, z, rotY, baseY, height) {
+  const g = new THREE.Group();
+  g.position.set(x, baseY, z);
+  g.rotation.y = rotY;
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 0.3, 12), MAT.steelDark);
+  base.position.y = 0.15; g.add(base);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.18, 12), MAT.craneAccent);
+  band.position.y = 0.36; g.add(band);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.17, height, 10), MAT.steelDark);
+  pole.position.y = height / 2 + 0.2; g.add(pole);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.12, 0.12), MAT.steelDark);
+  bar.position.set(0, height - 0.12, 0); g.add(bar);
+  for (const sx of [-0.88, 0, 0.88]) {
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.28), MAT.lampHousing);
+    housing.position.set(sx, height - 0.46, 0.02); g.add(housing);
+    const face = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.2, 0.04), MAT.lampHot);
+    face.position.set(sx, height - 0.46, 0.17); g.add(face);
+    const gl = glowSprite(0xe6f2ff, 2.3, 0.55);
+    gl.position.set(sx, height - 0.46, 0.32); g.add(gl);
+  }
+  scene.add(g);
+}
+
+function buildMasts() {
+  makeMast(18.8, 13.0, Math.atan2(-18.8, -13.0), -0.15, 11.2);
+  makeMast(-18.8, 13.0, Math.atan2(18.8, -13.0), -0.15, 11.2);
+  makeMast(15.0, -33.2, Math.atan2(-15.0, 33.2), -0.1, 12.2);
+  makeMast(-15.0, -33.2, Math.atan2(15.0, 33.2), -0.1, 12.2);
+}
+
+function buildWorld() {
+  buildMaterials();
+  buildArenaColliders();
+  buildSky();
+  buildLights();
+  buildGround();
+  buildWater();
+  buildPlatform();
+  buildRails();
+  buildWarnings();
+  buildCrates();
+  buildBarriersAndCrowd();
+  buildContainers();
+  buildCranes();
+  buildMasts();
+}
+
+function animateWorld(dt) {
+  const t = state.time;
+  if (waterTexture) {
+    waterTexture.offset.x = (t * 0.0075) % 1;
+    waterTexture.offset.y = (t * 0.0042) % 1;
+  }
+  for (const wl of warningLights) {
+    const pulse = Math.pow(0.5 + 0.5 * Math.sin(t * 5.6 + wl.phase), 2.4);
+    wl.mat.emissiveIntensity = 0.7 + 3.8 * pulse;
+    wl.sprite.material.opacity = 0.16 + 0.74 * pulse;
+    wl.light.intensity = 2.5 + 22 * pulse;
+  }
+  for (const bl of beaconLights) {
+    const pulse = 0.5 + 0.5 * Math.sin(t * 2.8 + bl.phase);
+    bl.mat.emissiveIntensity = 1.0 + 2.8 * pulse;
+    bl.sprite.material.opacity = 0.25 + 0.6 * pulse;
+  }
+  updateCrowd(t);
+}
+
+// ============================================================================
+// CAMERA — chase, high overview and side views. Smooth follow, no wall clipping.
+// ============================================================================
+const cameraRig = {
+  yaw: CONFIG.ARENA.spawn.yaw,
+  target: new THREE.Vector3(0, 1, 2),
+  snap: true,
+  shake: 0,
+  axesF: new THREE.Vector3(0, 0, -1),
+  axesR: new THREE.Vector3(1, 0, 0)
+};
+
+function updateCamera(dt, alpha) {
+  const C = CONFIG.CAMERA;
+  const mode = state.cameraMode;
+  const cfg = C[mode] || C.chase;
+
+  const px = lerp(robot.prevX, robot.x, alpha);
+  const pz = lerp(robot.prevZ, robot.z, alpha);
+  const yaw = robot.prevYaw + wrapAngle(robot.yaw - robot.prevYaw) * alpha;
+  const Fx = -Math.sin(yaw), Fz = -Math.cos(yaw);
+
+  let desiredX, desiredY, desiredZ, lookX, lookY, lookZ;
+
+  if (mode === 'chase') {
+    cameraRig.yaw = cameraRig.snap ? yaw : dampAngle(cameraRig.yaw, yaw, cfg.yawLag, dt);
+    const bx = Math.sin(cameraRig.yaw), bz = Math.cos(cameraRig.yaw);
+    desiredX = px + bx * cfg.distance;
+    desiredY = cfg.height;
+    desiredZ = pz + bz * cfg.distance;
+    lookX = px + Fx * cfg.lookAhead;
+    lookY = cfg.lookHeight;
+    lookZ = pz + Fz * cfg.lookAhead;
+  } else if (mode === 'high') {
+    cameraRig.yaw = yaw;
+    desiredX = px + cfg.offset[0];
+    desiredY = cfg.offset[1];
+    desiredZ = pz + cfg.offset[2];
+    lookX = px;
+    lookY = cfg.lookHeight;
+    lookZ = pz - 0.7;
