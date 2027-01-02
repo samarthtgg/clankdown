@@ -13,12 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Join parts into index.html
+      - name: Fetch the new page
         run: |
-          cat .boltbrawl-parts/part-*.txt > index.html
+          curl -fsSL --retry 3 --retry-delay 5 "https://clankdown-jdlhea-preview.freebuff.site/" -o index.html
           test "$(wc -c < index.html)" -gt 130000
+          grep -q "PICK YOUR" index.html
           wc -c index.html
-      - name: Remove old Clankdown files and parts
+      - name: Remove old Clankdown files and any parts
         run: |
           git rm -q -r --ignore-unmatch .boltbrawl-parts style.css game-battle.js game-core.js game-render.js game-ui.js
       - name: Commit and push
@@ -26,5 +27,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "BOLTBRAWL Phase 1: replace Clankdown with the single-file build"
+          git commit -m "BOLTBRAWL: robots, attack system, 1v1 vs CPU and 1v1 2 players"
           git push
