@@ -1,0 +1,315 @@
+  KeyD: 'right', ArrowRight: 'right'
+};
+
+function bindInput() {
+  window.addEventListener('keydown', onKeyDown, { passive: false });
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onWindowBlur);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.phase === 'drive' && !state.paused) setPaused(true);
+  });
+
+  dom.joyZone.addEventListener('pointerdown', onJoyDown, { passive: false });
+  window.addEventListener('pointermove', onJoyMove, { passive: false });
+  window.addEventListener('pointerup', onJoyEnd);
+  window.addEventListener('pointercancel', onJoyEnd);
+
+  // WebAudio may only start after a user gesture.
+  window.addEventListener('pointerdown', () => AUDIO.unlock(), { passive: true });
+  window.addEventListener('keydown', () => AUDIO.unlock(), { passive: true });
+
+  dom.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  const coarse = isCoarse || ((navigator.maxTouchPoints || 0) > 0 && window.innerWidth < 900);
+  dom.hint.innerHTML = coarse
+    ? 'LEFT THUMB <b>DRIVE</b> · VIEW BUTTON <b>CAMERA</b>'
+    : 'W A S D <b>DRIVE</b> · C <b>VIEW</b> · ESC <b>PAUSE</b>';
+}
+
+function onKeyDown(e) {
+  if (state.phase === 'loading') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const mapped = KEY_MAP[e.code];
+  if (mapped) {
+    if (!state.paused) input.keys[mapped] = true;
+    e.preventDefault();
+    return;
+  }
+  if (e.repeat) return;
+  if (e.code === 'KeyC') {
+    cycleCamera();
+    e.preventDefault();
+  } else if (e.code === 'Escape' || e.code === 'KeyP') {
+    togglePause();
+    e.preventDefault();
+  }
+}
+
+function onKeyUp(e) {
+  const mapped = KEY_MAP[e.code];
+  if (mapped) input.keys[mapped] = false;
+}
+
+function onWindowBlur() {
+  clearKeys();
+  releaseJoy();
+}
+
+function clearKeys() {
+  input.keys.up = false;
+  input.keys.down = false;
+  input.keys.left = false;
+  input.keys.right = false;
+}
+
+function onJoyDown(e) {
+  if (state.phase === 'loading' || state.paused) return;
+  const j = input.joy;
+  if (j.id !== null) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  e.preventDefault();
+  AUDIO.unlock();
+  j.id = e.pointerId;
+  j.active = true;
+  j.originX = e.clientX;
+  j.originY = e.clientY;
+  j.x = 0;
+  j.y = 0;
+  dom.joyBase.style.left = e.clientX + 'px';
+  dom.joyBase.style.top = e.clientY + 'px';
+  dom.joyBase.classList.add('active');
+  setJoyKnobOffset(0, 0);
+  try { dom.joyZone.setPointerCapture(e.pointerId); } catch (_) { /* older browsers */ }
+}
+
+function onJoyMove(e) {
+  const j = input.joy;
+  if (!j.active || e.pointerId !== j.id) return;
+  e.preventDefault();
+  const R = CONFIG.INPUT.joyRadius;
+  const dx = e.clientX - j.originX;
+  const dy = e.clientY - j.originY;
+  const len = Math.hypot(dx, dy);
+  const k = len > R ? R / len : 1;
+  const ox = dx * k, oy = dy * k;
+  let nx = ox / R, ny = -oy / R;
+  if (Math.hypot(nx, ny) < CONFIG.INPUT.deadzone) { nx = 0; ny = 0; }
+  j.x = nx;
+  j.y = ny;
+  setJoyKnobOffset(ox, oy);
+}
+
+function onJoyEnd(e) {
+  if (input.joy.id === null || e.pointerId !== input.joy.id) return;
+  releaseJoy();
+}
+
+function setJoyKnobOffset(ox, oy) {
+  dom.joyKnob.style.transform = 'translate(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px)';
+}
+
+function releaseJoy() {
+  const j = input.joy;
+  if (j.id !== null) {
+    try {
+      if (dom.joyZone.hasPointerCapture(j.id)) dom.joyZone.releasePointerCapture(j.id);
+    } catch (_) { /* older browsers */ }
+  }
+  j.active = false;
+  j.id = null;
+  j.x = 0;
+  j.y = 0;
+  dom.joyBase.classList.remove('active');
+  setJoyKnobOffset(0, 0);
+}
+
+/**
+ * Turn joystick / keyboard axes into throttle and steer for the robot.
+ * Chase view is robot-relative. Overview and side views use the camera axes,
+ * so pushing up always moves the robot toward the top of the screen.
+ */
+function getDriveInput() {
+  if (state.paused || state.phase !== 'drive' || state.fall.active) return { throttle: 0, steer: 0 };
+  const j = input.joy;
+  let ix = j.active ? j.x : 0;
+  let iy = j.active ? j.y : 0;
+  ix += (input.keys.right ? 1 : 0) - (input.keys.left ? 1 : 0);
+  iy += (input.keys.up ? 1 : 0) - (input.keys.down ? 1 : 0);
+  ix = clamp(ix, -1, 1);
+  iy = clamp(iy, -1, 1);
+  if (Math.hypot(ix, iy) < CONFIG.INPUT.deadzone) return { throttle: 0, steer: 0 };
+
+  let throttle = 0, steer = 0;
+  if (state.cameraMode === 'chase') {
+    throttle = iy;
+    steer = ix * (iy < -0.05 ? -1 : 1); // reversing flips steering so the tail follows the stick
+  } else {
+    const f = cameraRig.axesF, r = cameraRig.axesR;
+    const Dx = f.x * iy + r.x * ix;
+    const Dz = f.z * iy + r.z * ix;
+    const Fx = -Math.sin(robot.yaw), Fz = -Math.cos(robot.yaw);
+    const Rx = Math.cos(robot.yaw), Rz = -Math.sin(robot.yaw);
+    const df = Dx * Fx + Dz * Fz;
+    const dr = Dx * Rx + Dz * Rz;
+    throttle = clamp(df, -1, 1);
+    steer = clamp(dr, -1, 1) * (df < -0.05 ? -1 : 1);
+  }
+  return { throttle: clamp(throttle, -1, 1), steer: clamp(steer, -1, 1) };
+}
+
+// ============================================================================
+// ROBOTS — code-built models. Phase 1 has one robot: GYRO.
+// ============================================================================
+let robotRoot = null;
+let robotLean = null;
+let drumSpin = null;
+const wheelSpins = [];
+const frontPivots = [];
+
+function makeCanvasTexture(w, h, draw, opts = {}) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  draw(ctx, w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = opts.linear ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+  tex.wrapS = opts.repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+  tex.wrapT = opts.repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+  if (opts.repeat) tex.repeat.set(opts.repeat[0], opts.repeat[1]);
+  tex.anisotropy = Math.min(CONFIG.VIEW.anisotropy, renderer.capabilities.getMaxAnisotropy());
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** A bevelled plate: rounded rectangle shape, extruded and softly bevelled. */
+function makeBeveledPlate(w, l, h, bevel, mat) {
+  const hw = w / 2 - bevel;
+  const hl = l / 2 - bevel;
+  const r = Math.min(0.16, hw * 0.45, hl * 0.45);
+  const s = new THREE.Shape();
+  s.moveTo(-hw + r, -hl);
+  s.lineTo(hw - r, -hl);
+  s.quadraticCurveTo(hw, -hl, hw, -hl + r);
+  s.lineTo(hw, hl - r);
+  s.quadraticCurveTo(hw, hl, hw - r, hl);
+  s.lineTo(-hw + r, hl);
+  s.quadraticCurveTo(-hw, hl, -hw, hl - r);
+  s.lineTo(-hw, -hl + r);
+  s.quadraticCurveTo(-hw, -hl, -hw + r, -hl);
+  const depth = Math.max(0.01, h - bevel * 2);
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 4, steps: 1
+  });
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, -depth / 2, 0);
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+function makeStrut(parent, a, b, radius, mat) {
+  const av = new THREE.Vector3(a[0], a[1], a[2]);
+  const bv = new THREE.Vector3(b[0], b[1], b[2]);
+  const dir = new THREE.Vector3().subVectors(bv, av);
+  const len = dir.length();
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 8), mat);
+  mesh.position.copy(av).addScaledVector(dir, 0.5);
+  mesh.quaternion.setFromUnitVectors(UP, dir.normalize());
+  mesh.castShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function makeDecalTexture(kind) {
+  if (kind === 'top') {
+    return makeCanvasTexture(512, 592, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      // faint painted panel outline
+      ctx.strokeStyle = 'rgba(244,241,234,.28)'; ctx.lineWidth = 5;
+      ctx.strokeRect(28, 28, w - 56, h - 56);
+      // GYRO wordmark
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 122px Impact, "Arial Narrow", sans-serif';
+      ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = '#0E1A33';
+      ctx.strokeText('GYRO', w / 2, 148);
+      ctx.fillStyle = '#F4F1EA'; ctx.fillText('GYRO', w / 2, 148);
+      // cyan rule
+      ctx.fillStyle = '#3ED6E0'; ctx.fillRect(88, 214, w - 176, 12);
+      ctx.fillStyle = '#0E1A33'; ctx.fillRect(88, 232, w - 176, 4);
+      // big number
+      ctx.font = '900 232px Impact, "Arial Narrow", sans-serif';
+      ctx.lineWidth = 12; ctx.strokeStyle = 'rgba(244,241,234,.55)';
+      ctx.strokeText('07', w / 2, 386);
+      ctx.fillStyle = '#0E1A33'; ctx.fillText('07', w / 2, 386);
+      // unit line
+      ctx.font = '700 30px "Arial Narrow", sans-serif';
+      ctx.fillStyle = 'rgba(244,241,234,.92)';
+      ctx.fillText('B O L T   D I V I S I O N', w / 2, 516);
+      // hazard chevrons along the bottom
+      ctx.save();
+      ctx.beginPath(); ctx.rect(44, 542, w - 88, 28); ctx.clip();
+      for (let x = -40; x < w + 40; x += 44) {
+        ctx.fillStyle = '#0E1A33'; ctx.beginPath(); ctx.moveTo(x, 570); ctx.lineTo(x + 22, 542); ctx.lineTo(x + 44, 542); ctx.lineTo(x + 22, 570); ctx.fill();
+        ctx.fillStyle = '#F4F1EA'; ctx.beginPath(); ctx.moveTo(x + 22, 570); ctx.lineTo(x + 44, 542); ctx.lineTo(x + 66, 542); ctx.lineTo(x + 44, 570); ctx.fill();
+      }
+      ctx.restore();
+      // scratches
+      for (let i = 0; i < 18; i++) {
+        const x = 40 + Math.random() * (w - 80), y = 40 + Math.random() * (h - 80);
+        const a = Math.random() * Math.PI, l = 12 + Math.random() * 46;
+        ctx.strokeStyle = 'rgba(255,240,235,' + (0.12 + Math.random() * 0.3).toFixed(2) + ')';
+        ctx.lineWidth = 1 + Math.random() * 1.6;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
+      }
+    });
+  }
+  // side decal
+  return makeCanvasTexture(512, 128, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.font = '900 86px Impact, "Arial Narrow", sans-serif';
+    ctx.lineJoin = 'round'; ctx.lineWidth = 10; ctx.strokeStyle = '#0E1A33';
+    ctx.strokeText('GYRO', 16, 62);
+    ctx.fillStyle = '#F4F1EA'; ctx.fillText('GYRO', 16, 62);
+    ctx.font = '900 64px Impact, "Arial Narrow", sans-serif';
+    ctx.lineWidth = 8; ctx.strokeText('07', 356, 62);
+    ctx.fillStyle = '#3ED6E0'; ctx.fillText('07', 356, 62);
+    ctx.fillStyle = '#3ED6E0'; ctx.fillRect(294, 34, 10, 58);
+    for (let i = 0; i < 7; i++) {
+      const x = 20 + Math.random() * 410, y = 12 + Math.random() * 104, l = 10 + Math.random() * 30, a = (Math.random() - 0.5) * 0.5;
+      ctx.strokeStyle = 'rgba(255,240,235,' + (0.14 + Math.random() * 0.3).toFixed(2) + ')';
+      ctx.lineWidth = 1 + Math.random() * 1.4;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
+    }
+  });
+}
+
+function makeWheel(M) {
+  const spin = new THREE.Group();
+  const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.325, 0.325, 0.26, 22), M.tire);
+  tire.rotation.z = Math.PI / 2; tire.castShadow = true; spin.add(tire);
+
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.272, 16), M.rim);
+  rim.rotation.z = Math.PI / 2; rim.castShadow = true; spin.add(rim);
+
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.3, 12), M.coral);
+  hub.rotation.z = Math.PI / 2; spin.add(hub);
+
+  // Chunky tread blocks in one instanced mesh, so every wheel stays cheap.
+  const treadCount = 12;
+  const treads = new THREE.InstancedMesh(new THREE.BoxGeometry(0.27, 0.05, 0.095), M.tread, treadCount);
+  for (let i = 0; i < treadCount; i++) {
+    const a = (i / treadCount) * Math.PI * 2;
+    DUMMY.position.set(0, Math.cos(a) * 0.325, Math.sin(a) * 0.325);
+    DUMMY.rotation.set(a, 0, 0);
+    DUMMY.scale.set(1, 1, 1);
+    DUMMY.updateMatrix();
+    treads.setMatrixAt(i, DUMMY.matrix);
+  }
+  treads.castShadow = true;
+  treads.frustumCulled = false;
+  spin.add(treads);
+
+  // Lug nuts on both faces of the hub, merged into one instanced mesh per wheel.
