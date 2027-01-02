@@ -164,36 +164,225 @@ h1,h2,h3,.cond{font-family:var(--ui);font-weight:800;letter-spacing:.045em;text-
 .pad .pad-atk{background:linear-gradient(140deg,#ff8479,var(--coral) 60%,#d84a40);color:#1c0d0b;border-color:rgba(244,241,234,.8);font-size:10px;letter-spacing:.04em}
 .pad .pad-atk:active{transform:scale(.92)}
 
-/* ---------- menu / robot select ---------- */
-.menu-card{width:min(780px,calc(100vw - 24px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:auto;padding:18px 22px 16px;border-radius:26px;text-align:center;transform:translateY(10px) scale(.985);transition:transform .2s ease}
-.overlay.open .menu-card{transform:none}
-.menu-card h2{margin-top:7px;font-size:clamp(28px,4.4vw,42px);letter-spacing:.06em}
-.menu-card h2 span{color:var(--coral)}
-.mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.mode-btn{padding:8px 8px 9px;border-radius:14px;background:rgba(244,241,234,.05);border:1px solid rgba(244,241,234,.16);text-align:center;transition:border-color .2s ease,background .2s ease,transform .12s ease}
-.mode-btn:hover{border-color:rgba(62,214,224,.5)}
-.mode-btn:active{transform:scale(.98)}
-.mode-btn b{display:block;font-family:var(--ui);font-weight:800;font-size:19px;letter-spacing:.1em;color:var(--offwhite)}
-.mode-btn small{display:block;margin-top:3px;font-size:11px;line-height:1.3;color:rgba(244,241,234,.62)}
-.mode-btn.sel{border-color:var(--coral);background:rgba(255,107,94,.15);box-shadow:inset 0 0 0 1px rgba(255,107,94,.4)}
-.pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
-.pick-col{min-width:0;transition:opacity .2s ease}
-.pick-col.dim{opacity:.32;pointer-events:none}
-.pick-col h3{font-size:13px;letter-spacing:.2em;color:rgba(244,241,234,.62);text-align:left;margin-bottom:6px}
-.pick-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.pick-card{position:relative;padding:11px 7px 8px;border-radius:13px;background:rgba(244,241,234,.05);border:1px solid rgba(244,241,234,.15);text-align:left;overflow:hidden;transition:border-color .2s ease,background .2s ease,transform .12s ease}
-.pick-card::before{content:"";position:absolute;left:9px;right:9px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--accent,#FF6B5E);opacity:.45}
-.pick-card:hover{border-color:rgba(62,214,224,.45)}
-.pick-card:active{transform:scale(.98)}
-.pick-card.sel{border-color:var(--accent,#FF6B5E);background:rgba(244,241,234,.1);box-shadow:inset 0 0 0 1px var(--accent,#FF6B5E)}
-.pick-card.sel::before{opacity:1}
-.pc-name{display:block;font-family:var(--ui);font-weight:800;font-size:19px;letter-spacing:.07em;color:var(--offwhite);line-height:1}
-.pc-cls{display:block;margin-top:3px;font-family:var(--ui);font-weight:600;font-size:10px;letter-spacing:.14em;color:var(--accent,#FF6B5E);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-stats{display:flex;gap:6px;margin-top:6px;font-family:var(--ui);font-weight:600;font-size:10px;letter-spacing:.06em;color:rgba(244,241,234,.62);white-space:nowrap}
-.pc-stats b{color:var(--offwhite);font-weight:800}
-.menu-foot{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
-.menu-foot .btn{min-height:46px;font-size:18px;padding:0 36px}
-.menu-foot small{font-family:var(--ui);font-weight:600;font-size:11px;letter-spacing:.14em;color:rgba(244,241,234,.5);text-align:left;max-width:300px}
+/* ---------- garage menu ---------- */
+.menu{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease;
+  background:linear-gradient(180deg,rgba(4,9,18,.84) 0%,rgba(4,9,18,.2) 22%,rgba(4,9,18,.14) 60%,rgba(4,9,18,.82) 100%)}
+.menu.open{opacity:1;visibility:visible;pointer-events:auto}
+.menu::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 32%,rgba(2,6,12,.6) 100%)}
+
+.menu-top{position:absolute;left:24px;right:24px;top:12px;height:74px;display:flex;align-items:flex-start;justify-content:space-between;z-index:5;pointer-events:none}
+.logo{display:flex;flex-direction:column;align-items:flex-start}
+.logo h1{font-family:var(--ui);font-weight:800;font-size:clamp(34px,4.4vw,52px);letter-spacing:.05em;line-height:.9;color:var(--offwhite);text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 24px rgba(0,0,0,.6)}
+.logo h1 span{color:var(--coral)}
+.hazard{width:min(280px,34vw);height:11px;margin-top:5px;border-top:2px solid rgba(0,0,0,.5);border-bottom:2px solid rgba(0,0,0,.5);background:repeating-linear-gradient(-55deg,#FFC61A 0 11px,#14171c 11px 22px);box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.wallet{display:flex;align-items:center;gap:8px;pointer-events:auto}
+.wallet-chip{height:50px;padding:0 16px 0 9px;display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,rgba(38,44,54,.94),rgba(15,19,26,.94));border:1px solid rgba(244,241,234,.18);box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.wallet-chip b{font-family:var(--ui);font-weight:800;font-size:27px;letter-spacing:.04em;color:var(--offwhite);line-height:1;font-variant-numeric:tabular-nums;min-width:1.5ch}
+.wallet-chip.trophy b{color:#FFC61A}
+.coin-ico{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 36% 30%,#ffe98a,#FFC61A 58%,#c98a00 100%);border:2px solid #8a5c00;box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+.coin-ico svg{width:16px;height:16px;display:block}
+.trophy-ico{width:28px;height:28px;display:grid;place-items:center;color:#FFC61A;flex:none}
+.trophy-ico svg{width:24px;height:24px;display:block}
+.gear-btn{width:50px;height:50px;display:grid;place-items:center;color:var(--offwhite);background:linear-gradient(180deg,rgba(58,66,78,.95),rgba(24,28,36,.95));border:1px solid rgba(244,241,234,.2);box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);transition:filter .15s ease,transform .12s ease}
+.gear-btn:hover{filter:brightness(1.16)}
+.gear-btn:active{transform:scale(.94)}
+.gear-btn svg{width:24px;height:24px;display:block}
+.gear-btn.muted{color:#FF6B5E}
+
+/* left steel navigation */
+.nav{position:absolute;left:24px;top:104px;width:224px;display:flex;flex-direction:column;gap:9px;z-index:5;pointer-events:auto}
+.nav-btn{position:relative;display:flex;align-items:center;gap:12px;height:56px;padding:0 26px 0 15px;text-align:left;color:var(--offwhite);
+  background:linear-gradient(180deg,#565f6c 0%,#343b46 46%,#232830 100%);
+  border-top:2px solid rgba(255,255,255,.35);border-left:2px solid rgba(255,255,255,.18);border-bottom:3px solid rgba(0,0,0,.6);
+  box-shadow:0 8px 18px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.3);
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+  transition:filter .14s ease,transform .1s ease}
+.nav-btn::after{content:"";position:absolute;right:11px;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9edf2,#7d8794 60%,#2a3038);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.nav-btn svg{width:27px;height:27px;flex:none;color:#FFC61A;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.nav-btn b{font-family:var(--ui);font-weight:800;font-size:25px;letter-spacing:.06em;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.55)}
+.nav-btn:hover{filter:brightness(1.15)}
+.nav-btn:active{transform:translateX(2px)}
+.nav-btn.sel{background:linear-gradient(180deg,#ffe9a1 0%,#FFC61A 48%,#eda500 100%);border-top-color:#fff6d6;border-left-color:rgba(255,255,255,.5);border-bottom-color:#8a5c00;color:#1b1608;filter:none;transform:translateX(6px)}
+.nav-btn.sel svg{color:#1b1608;filter:none}
+.nav-btn.sel b{text-shadow:none}
+.nav-btn.sel::after{background:radial-gradient(circle at 35% 30%,#fff,#c58a00 60%,#6b4700)}
+
+/* stage tabs */
+.tab{position:absolute;inset:0;display:none;z-index:4;pointer-events:none}
+.tab.open{display:block}
+.tab > *{pointer-events:auto}
+.panel-label{font-family:var(--ui);font-weight:700;font-size:14px;letter-spacing:.16em;color:rgba(244,241,234,.72);text-shadow:0 2px 4px rgba(0,0,0,.7);margin-bottom:6px}
+
+/* fight tab: opponent panel on the right */
+.side{position:absolute;right:24px;top:96px;width:296px;display:flex;flex-direction:column;gap:10px}
+.sel-row{display:flex;align-items:stretch;gap:7px}
+.sq-btn{width:52px;min-height:62px;display:grid;place-items:center;color:var(--offwhite);background:linear-gradient(180deg,#48515e,#262c35);border-top:2px solid rgba(255,255,255,.3);border-bottom:3px solid rgba(0,0,0,.6);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);box-shadow:0 6px 14px rgba(0,0,0,.4);transition:filter .14s ease,transform .1s ease;flex:none}
+.sq-btn svg{width:24px;height:24px;display:block}
+.sq-btn:hover{filter:brightness(1.2)}
+.sq-btn:active{transform:scale(.94)}
+.sel-value{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 6px;background:linear-gradient(180deg,rgba(14,19,28,.92),rgba(24,30,40,.92));border:1px solid rgba(244,241,234,.16);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.sel-value b{font-family:var(--ui);font-weight:800;font-size:30px;letter-spacing:.04em;line-height:1;color:#FFC61A;white-space:nowrap}
+.sel-value small{font-family:var(--ui);font-weight:700;font-size:10px;letter-spacing:.18em;color:rgba(244,241,234,.65);margin-top:2px;white-space:nowrap}
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mode-btn{position:relative;min-height:46px;padding:5px 6px;text-align:center;color:var(--offwhite);background:linear-gradient(180deg,#4a525f,#272d36);border-top:2px solid rgba(255,255,255,.28);border-bottom:3px solid rgba(0,0,0,.6);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);box-shadow:0 6px 14px rgba(0,0,0,.36);transition:filter .14s ease,transform .1s ease}
+.mode-btn b{display:block;font-family:var(--ui);font-weight:800;font-size:18px;letter-spacing:.06em;line-height:1.1}
+.mode-btn small{display:block;font-family:var(--ui);font-weight:600;font-size:10px;letter-spacing:.08em;color:rgba(244,241,234,.6);margin-top:1px}
+.mode-btn:hover{filter:brightness(1.16)}
+.mode-btn:active{transform:scale(.97)}
+.mode-btn.sel{background:linear-gradient(180deg,#ffe9a1,#FFC61A 50%,#eda500);color:#1b1608;border-bottom-color:#8a5c00}
+.mode-btn.sel small{color:rgba(27,22,8,.7)}
+.mode-btn.drive{grid-column:1/-1;min-height:36px}
+.mode-btn.drive b{font-size:15px}
+.diff-wrap{display:flex;flex-direction:column;gap:6px}
+.diff-wrap.hide{display:none}
+.diff-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.diff-btn{min-height:38px;font-family:var(--ui);font-weight:800;font-size:16px;letter-spacing:.08em;color:var(--offwhite);background:linear-gradient(180deg,rgba(52,59,70,.95),rgba(24,28,36,.95));border:1px solid rgba(244,241,234,.16);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:filter .14s ease}
+.diff-btn:hover{filter:brightness(1.18)}
+.diff-btn.sel{background:linear-gradient(180deg,#ff8479,var(--coral) 60%,#d84a40);color:#1c0d0b;border-color:rgba(244,241,234,.55)}
+.goal{margin-top:2px}
+.goal p{font-family:var(--ui);font-weight:700;font-size:13px;letter-spacing:.1em;color:rgba(244,241,234,.85);text-shadow:0 2px 4px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goal-bar{height:8px;margin-top:5px;background:rgba(6,10,18,.8);border:1px solid rgba(244,241,234,.18);clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);overflow:hidden}
+.goal-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#FFC61A,#fff0b0);transition:width .25s ease}
+
+/* big yellow action button */
+.big-btn{position:absolute;right:24px;bottom:16px;width:296px;min-height:82px;padding:8px 18px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#1b1608;
+  background:linear-gradient(180deg,#ffe170 0%,#FFC61A 42%,#f0a400 100%);
+  border-top:2px solid #fff6d6;border-left:2px solid rgba(255,255,255,.5);border-bottom:4px solid #7a5000;
+  clip-path:polygon(15px 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%,0 15px);
+  box-shadow:0 12px 26px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.5),inset 0 -8px 0 rgba(122,80,0,.25);
+  transition:filter .14s ease,transform .1s ease;overflow:hidden}
+.big-btn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(-55deg,#16181d 0 10px,#FFC61A 10px 20px);border-top:2px solid rgba(0,0,0,.45)}
+.big-btn b{font-family:var(--ui);font-weight:800;font-size:42px;letter-spacing:.06em;line-height:1;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.big-btn small{font-family:var(--ui);font-weight:700;font-size:12px;letter-spacing:.16em;color:rgba(27,22,8,.72)}
+.big-btn:hover{filter:brightness(1.07)}
+.big-btn:active{transform:scale(.97)}
+.big-btn.coral{background:linear-gradient(180deg,#ffa79f 0%,#FF6B5E 42%,#d84a40 100%);color:#1c0d0b;border-bottom-color:#6f1d16;border-top-color:#ffd8d3}
+.big-btn.coral::after{background:repeating-linear-gradient(-55deg,#16181d 0 10px,#FF6B5E 10px 20px)}
+.big-btn.coral small{color:rgba(28,13,11,.72)}
+
+/* bottom robot carousel */
+.carousel{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;z-index:5;pointer-events:auto}
+.car-btn{width:54px;height:62px;flex:none;display:grid;place-items:center;color:var(--offwhite);background:linear-gradient(180deg,#48515e,#262c35);border-top:2px solid rgba(255,255,255,.3);border-bottom:3px solid rgba(0,0,0,.6);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);box-shadow:0 8px 18px rgba(0,0,0,.45);transition:filter .14s ease,transform .1s ease}
+.car-btn svg{width:26px;height:26px;display:block}
+.car-btn:hover{filter:brightness(1.2)}
+.car-btn:active{transform:scale(.94)}
+.car-name{min-width:min(300px,30vw);text-align:center}
+.car-name b{display:block;font-family:var(--ui);font-weight:800;font-size:clamp(34px,4vw,50px);letter-spacing:.04em;line-height:.92;color:var(--offwhite);text-shadow:0 3px 0 rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.75)}
+.car-name small{display:block;margin-top:3px;font-family:var(--ui);font-weight:700;font-size:13px;letter-spacing:.22em;color:#FFC61A;text-shadow:0 2px 4px rgba(0,0,0,.7)}
+
+/* shared info blocks */
+.info{position:absolute;left:268px;top:100px;width:min(330px,30vw);display:flex;flex-direction:column}
+.r-name{font-family:var(--ui);font-weight:800;font-size:clamp(38px,4.6vw,56px);letter-spacing:.03em;line-height:.9;color:#FFC61A;text-shadow:0 3px 0 rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.7)}
+.desc{margin-top:10px;font-size:14px;line-height:1.45;color:rgba(244,241,234,.86);text-shadow:0 2px 3px rgba(0,0,0,.8);max-width:330px}
+.feat{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.feat li{display:flex;align-items:center;gap:10px;font-family:var(--ui);font-weight:800;font-size:20px;letter-spacing:.06em;color:var(--offwhite);text-shadow:0 2px 3px rgba(0,0,0,.75);line-height:1}
+.feat li i{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;background:linear-gradient(180deg,#ff8479,var(--coral) 60%,#d84a40);color:#1c0d0b;font-size:16px;box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+.feat li em{font-style:normal;font-weight:600;font-size:13px;letter-spacing:.1em;color:rgba(244,241,234,.65)}
+
+/* stats panel, robots tab */
+.stats{position:absolute;right:24px;top:100px;width:280px;display:flex;flex-direction:column;gap:10px;padding:14px 16px 15px;background:linear-gradient(180deg,rgba(12,17,25,.86),rgba(8,12,19,.86));border:1px solid rgba(244,241,234,.14);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:0 12px 26px rgba(0,0,0,.45)}
+.stat{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 8px}
+.stat span{font-family:var(--ui);font-weight:700;font-size:15px;letter-spacing:.14em;color:rgba(244,241,234,.78);text-transform:uppercase}
+.stat b{font-family:var(--ui);font-weight:800;font-size:19px;letter-spacing:.04em;color:var(--offwhite);font-variant-numeric:tabular-nums}
+.sbar{grid-column:1/-1;height:9px;background:rgba(244,241,234,.12);clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);overflow:hidden}
+.sbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#3a8dff,#5fc0ff);transition:width .25s ease}
+.sbar.alt i{background:linear-gradient(90deg,#FFC61A,#fff0b0)}
+
+/* workshop tab */
+.side.wide{width:340px;top:96px;bottom:auto;gap:8px}
+.up-card{padding:10px 12px 11px;background:linear-gradient(180deg,rgba(16,22,32,.9),rgba(9,13,20,.9));border:1px solid rgba(244,241,234,.14);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.up-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.up-head b{font-family:var(--ui);font-weight:800;font-size:21px;letter-spacing:.08em;color:var(--offwhite);line-height:1}
+.pips{display:flex;gap:4px}
+.pips i{width:14px;height:10px;background:rgba(244,241,234,.16);clip-path:polygon(3px 0,100% 0,100% calc(100% - 3px),calc(100% - 3px) 100%,0 100%,0 3px)}
+.pips i.on{background:linear-gradient(180deg,#fff0b0,#FFC61A)}
+.up-sub{margin-top:4px;font-family:var(--ui);font-weight:600;font-size:12px;letter-spacing:.08em;color:rgba(244,241,234,.62)}
+.up-btn{margin-top:8px;width:100%;min-height:36px;font-family:var(--ui);font-weight:800;font-size:18px;letter-spacing:.1em;color:#1b1608;background:linear-gradient(180deg,#ffe170,#FFC61A 48%,#f0a400);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);border-bottom:3px solid #7a5000;transition:filter .14s ease,transform .1s ease}
+.up-btn:hover{filter:brightness(1.08)}
+.up-btn:active{transform:scale(.98)}
+.up-btn[disabled]{background:linear-gradient(180deg,#4a525f,#2a3039);color:rgba(244,241,234,.5);border-bottom-color:#14181e;cursor:default}
+.up-btn.maxed{background:linear-gradient(180deg,#3c6f5a,#234a3a);color:#d7f5e6;border-bottom-color:#12261e}
+.wallet-line{margin-top:12px;font-family:var(--ui);font-weight:700;font-size:15px;letter-spacing:.14em;color:rgba(244,241,234,.75);display:flex;align-items:center;gap:8px}
+.wallet-line b{font-size:24px;color:#FFC61A;font-weight:800}
+
+/* paint tab */
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.swatch{position:relative;aspect-ratio:1/1;border-radius:12px;background:var(--sw,#FF6B5E);border:2px solid rgba(244,241,234,.25);box-shadow:0 6px 14px rgba(0,0,0,.42),inset 0 2px 0 rgba(255,255,255,.35);transition:transform .1s ease}
+.swatch:hover{transform:translateY(-2px)}
+.swatch.sel{border-color:#FFC61A;box-shadow:0 0 0 3px rgba(255,198,26,.45),0 6px 14px rgba(0,0,0,.42),inset 0 2px 0 rgba(255,255,255,.35)}
+.swatch.sel::after{content:"✓";position:absolute;right:5px;bottom:3px;font-family:var(--ui);font-weight:800;font-size:18px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.paint-note{margin-top:10px;font-family:var(--ui);font-weight:600;font-size:12px;letter-spacing:.12em;color:rgba(244,241,234,.6)}
+
+/* tricks tab */
+.info.tricks{width:min(360px,34vw)}
+.trick{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(244,241,234,.12)}
+.trick kbd{font-family:var(--ui);font-weight:800;font-size:14px;letter-spacing:.08em;padding:3px 8px;min-width:74px;text-align:center;color:#1b1608;background:linear-gradient(180deg,#ffe170,#FFC61A 55%,#f0a400);clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.trick span{font-size:13px;line-height:1.3;color:rgba(244,241,234,.85);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+
+/* result reward line */
+.result-reward{display:none;margin-top:8px;font-family:var(--ui);font-weight:800;font-size:22px;letter-spacing:.12em;color:#FFC61A;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.result-reward.show{display:block}
+
+/* compact landscape (phones) */
+@media (max-height:560px){
+  .menu-top{left:12px;right:12px;top:6px;height:52px}
+  .logo h1{font-size:30px}
+  .hazard{height:8px;margin-top:3px;width:min(180px,30vw)}
+  .wallet-chip{height:40px;padding:0 10px 0 6px;gap:6px}
+  .wallet-chip b{font-size:21px}
+  .coin-ico{width:24px;height:24px}.coin-ico svg{width:13px;height:13px}
+  .trophy-ico{width:22px;height:22px}.trophy-ico svg{width:19px;height:19px}
+  .gear-btn{width:40px;height:40px}.gear-btn svg{width:20px;height:20px}
+  .nav{left:12px;top:66px;width:152px;gap:5px}
+  .nav-btn{height:38px;gap:8px;padding:0 18px 0 10px}
+  .nav-btn b{font-size:17px}
+  .nav-btn svg{width:19px;height:19px}
+  .nav-btn::after{right:8px;width:5px;height:5px}
+  .nav-btn.sel{transform:translateX(4px)}
+  .side{right:12px;top:66px;width:214px;gap:6px}
+  .panel-label{font-size:10px;margin-bottom:3px}
+  .sel-row{gap:5px}
+  .sq-btn{width:38px;min-height:44px}.sq-btn svg{width:18px;height:18px}
+  .sel-value{padding:3px 4px}.sel-value b{font-size:22px}.sel-value small{font-size:8px}
+  .mode-row{gap:5px}
+  .mode-btn{min-height:34px;padding:3px 4px}.mode-btn b{font-size:14px}.mode-btn small{display:none}
+  .mode-btn.drive{min-height:28px}.mode-btn.drive b{font-size:12px}
+  .diff-row{gap:4px}.diff-btn{min-height:28px;font-size:12px}
+  .diff-wrap{gap:3px}
+  .goal p{font-size:10px}.goal-bar{height:6px;margin-top:3px}
+  .big-btn{right:12px;bottom:10px;width:214px;min-height:58px;padding:4px 10px 10px}
+  .big-btn b{font-size:29px}.big-btn small{font-size:9px}
+  .big-btn::after{height:7px}
+  .carousel{bottom:8px;gap:8px}
+  .car-btn{width:42px;height:46px}.car-btn svg{width:20px;height:20px}
+  .car-name{min-width:min(220px,26vw)}
+  .car-name b{font-size:30px}.car-name small{font-size:10px;margin-top:1px}
+  .info{left:172px;top:68px;width:min(230px,27vw)}
+  .r-name{font-size:30px}
+  .desc{font-size:11px;margin-top:6px;line-height:1.35}
+  .feat{margin-top:7px;gap:5px}
+  .feat li{font-size:15px;gap:7px}
+  .feat li i{width:24px;height:24px;font-size:12px}
+  .feat li em{font-size:10px}
+  .stats{right:12px;top:68px;width:205px;padding:9px 11px 10px;gap:6px}
+  .stat span{font-size:11px}.stat b{font-size:14px}
+  .sbar{height:6px}
+  .side.wide{width:232px;top:66px;gap:5px}
+  .up-card{padding:6px 8px 7px}
+  .up-head b{font-size:16px}
+  .pips i{width:10px;height:8px}
+  .up-sub{font-size:10px;margin-top:2px}
+  .up-btn{min-height:26px;font-size:14px;margin-top:5px}
+  .wallet-line{margin-top:7px;font-size:11px}.wallet-line b{font-size:18px}
+  .swatches{gap:6px}
+  .paint-note{font-size:10px;margin-top:6px}
+  .info.tricks{width:min(260px,32vw)}
+  .trick{padding:3px 0;gap:7px}
+  .trick kbd{font-size:11px;padding:2px 5px;min-width:56px}
+  .trick span{font-size:10.5px}
+  .result-reward{font-size:17px;margin-top:5px}
+}
+.up-btn.lack{background:linear-gradient(180deg,#4a525f,#242a33);color:rgba(244,241,234,.5);border-bottom-color:#14181e}
 
 /* ---------- responsive ---------- */
 @media (orientation:portrait){.rotate-overlay{display:flex}}
@@ -238,22 +427,6 @@ h1,h2,h3,.cond{font-family:var(--ui);font-weight:800;letter-spacing:.045em;text-
   .fc-top span{font-size:12px}
   .hp{height:7px;margin-top:4px}
   .pad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:4px}
-  .menu-card{padding:13px 16px 12px;border-radius:20px}
-  .menu-card h2{font-size:26px;margin-top:4px}
-  .mode-row{margin-top:8px;gap:6px}
-  .mode-btn{padding:6px 6px 7px}
-  .mode-btn b{font-size:15px}
-  .mode-btn small{font-size:9.5px;margin-top:2px}
-  .pick-grid{margin-top:8px;gap:10px}
-  .pick-col h3{font-size:11px;margin-bottom:4px}
-  .pick-row{gap:5px}
-  .pick-card{padding:8px 5px 6px}
-  .pc-name{font-size:16px}
-  .pc-cls{font-size:8.5px}
-  .pc-stats{margin-top:4px;font-size:9px;gap:4px}
-  .menu-foot{margin-top:8px}
-  .menu-foot .btn{min-height:40px;font-size:16px;padding:0 26px}
-  .menu-foot small{font-size:9.5px}
 }
 @media (max-width:700px) and (orientation:landscape){
   .brand p{display:none}
@@ -344,27 +517,106 @@ h1,h2,h3,.cond{font-family:var(--ui);font-weight:800;letter-spacing:.045em;text-
     </div>
   </div>
 
-  <div id="menuOverlay" class="overlay" aria-hidden="true">
-    <div class="menu-card glass" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
-      <span class="eyebrow">NIGHT SHIPYARD · ROBOT COMBAT</span>
-      <h2 id="menuTitle">PICK YOUR <span>FIGHT</span></h2>
-      <div id="modeRow" class="mode-row"></div>
-      <div class="pick-grid">
-        <div class="pick-col" id="colP1"><h3 id="titleP1">YOUR ROBOT</h3><div id="pickP1" class="pick-row"></div></div>
-        <div class="pick-col" id="colP2"><h3 id="titleP2">RIVAL</h3><div id="pickP2" class="pick-row"></div></div>
+  <div id="menuOverlay" class="menu" aria-hidden="true">
+    <header class="menu-top">
+      <div class="logo">
+        <h1>BOLT<span>BRAWL</span></h1>
+        <div class="hazard" aria-hidden="true"></div>
       </div>
-      <div class="menu-foot">
-        <button id="menuStart" class="btn primary" type="button">START</button>
-        <small id="menuNote">PICK A MODE AND A ROBOT</small>
+      <div class="wallet">
+        <div class="wallet-chip" aria-label="Coins"><span class="coin-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#3a2600"><path d="M13.6 2 5 13.2h4.9l-.9 8.8 8.6-11.6h-4.9z"/></svg></span><b id="coinCount">50</b></div>
+        <div class="wallet-chip trophy" aria-label="Trophies"><span class="trophy-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3c0 2.2-1.8 4-4 4h-.4A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.4 12H8c-2.2 0-4-1.8-4-4V5h3zm0 4H6v1c0 1 .7 1.8 1.6 1.9zm10 0v2.9c.9-.1 1.6-.9 1.8-1.9z"/></svg></span><b id="trophyCount">0</b></div>
+        <button id="soundBtn" class="gear-btn" type="button" aria-label="Sound on or off" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.2 5.2l1.8 1.8M17 17l1.8 1.8M18.8 5.2 17 7M7 17l-1.8 1.8"/></svg></button>
       </div>
+    </header>
+
+    <nav class="nav" aria-label="Garage menu">
+      <button class="nav-btn sel" type="button" data-tab="fight"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.6 1.8 4.2 13.4h5.6l-1 8.8 9.4-12.4h-5.6z"/></svg><b>FIGHT</b></button>
+      <button class="nav-btn" type="button" data-tab="robots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M12 8V4M9 4h6"/><circle cx="9" cy="13.5" r="1.3" fill="currentColor"/><circle cx="15" cy="13.5" r="1.3" fill="currentColor"/></svg><b>ROBOTS</b></button>
+      <button class="nav-btn" type="button" data-tab="workshop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L3 18l3 3 6.2-6.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><b>WORKSHOP</b></button>
+      <button class="nav-btn" type="button" data-tab="paint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.6 4.2 6 7.3 6 10.2A6 6 0 0 1 6 13.2C6 10.3 8.4 7.2 12 3z"/></svg><b>PAINT</b></button>
+      <button class="nav-btn" type="button" data-tab="tricks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><b>TRICKS</b></button>
+    </nav>
+
+    <section class="tab tab-fight open" id="tabFight">
+      <div class="side">
+        <div class="panel-label">OPPONENT</div>
+        <div class="sel-row">
+          <button class="sq-btn" id="rivalPrev" type="button" aria-label="Previous opponent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+          <div class="sel-value"><b id="rivalName">LANCER</b><small id="rivalCls">RAM LANCER</small></div>
+          <button class="sq-btn" id="rivalNext" type="button" aria-label="Next opponent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <div class="mode-row" id="modeRow"></div>
+        <div class="diff-wrap" id="diffWrap">
+          <div class="panel-label">CPU LEVEL</div>
+          <div class="diff-row" id="diffRow"></div>
+        </div>
+        <div class="goal">
+          <p id="goalText">NEXT UPGRADE</p>
+          <div class="goal-bar"><i id="goalFill"></i></div>
+        </div>
+      </div>
+      <button id="menuStart" class="big-btn" type="button"><b id="menuStartLabel">FIGHT</b><small id="menuStartSub">VS CPU · LANCER</small></button>
+    </section>
+
+    <section class="tab" id="tabRobots">
+      <div class="info">
+        <h2 class="r-name" id="infoName">GYRO</h2>
+        <ul class="feat" id="infoFeat"></ul>
+        <p class="desc" id="infoDesc"></p>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Armor</span><b id="stHp">100 HP</b><div class="sbar alt"><i id="stHpBar"></i></div></div>
+        <div class="stat"><span>Speed</span><b id="stSpeed">14 KM/H</b><div class="sbar"><i id="stSpeedBar"></i></div></div>
+        <div class="stat"><span>Push</span><b id="stPush">110 KG</b><div class="sbar alt"><i id="stPushBar"></i></div></div>
+        <div class="stat"><span>Reload</span><b id="stReload">1.15 S</b><div class="sbar"><i id="stReloadBar"></i></div></div>
+      </div>
+      <button id="chooseBtn" class="big-btn" type="button"><b>CHOOSE</b><small>SET AS YOUR ROBOT</small></button>
+    </section>
+
+    <section class="tab" id="tabWorkshop">
+      <div class="info">
+        <h2 class="r-name" id="wsName">GYRO</h2>
+        <p class="desc">Spend coins on armor, motor and weapon parts. Each robot keeps its own upgrades.</p>
+        <div class="wallet-line"><span class="coin-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#3a2600"><path d="M13.6 2 5 13.2h4.9l-.9 8.8 8.6-11.6h-4.9z"/></svg></span>COINS <b id="wsCoins">50</b></div>
+        <p class="desc">Win CPU battles to earn coins. Higher CPU level pays more.</p>
+      </div>
+      <div class="side wide" id="wsList"></div>
+    </section>
+
+    <section class="tab" id="tabPaint">
+      <div class="info">
+        <h2 class="r-name" id="paintName">GYRO</h2>
+        <p class="desc">Pick a paint color for your robot. The new color shows here and in battle.</p>
+      </div>
+      <div class="side">
+        <div class="panel-label">PAINT COLOR</div>
+        <div class="swatches" id="swatches"></div>
+        <p class="paint-note">FREE · SAVED FOR EACH ROBOT</p>
+      </div>
+    </section>
+
+    <section class="tab" id="tabTricks">
+      <div class="info tricks">
+        <h2 class="r-name">TRICKS</h2>
+        <div id="trickList"></div>
+      </div>
+    </section>
+
+    <div class="carousel">
+      <button class="car-btn" id="carPrev" type="button" aria-label="Previous robot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+      <div class="car-name"><b id="carName">GYRO</b><small id="carCls">DRUM SPINNER · 07</small></div>
+      <button class="car-btn" id="carNext" type="button" aria-label="Next robot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
     </div>
   </div>
+
 
   <div id="resultOverlay" class="overlay" aria-hidden="true">
     <div class="overlay-card glass" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
       <span class="eyebrow">ROUND OVER</span>
       <h2 id="resultTitle">YOU <span>WIN</span></h2>
       <p id="resultCopy" class="overlay-copy"></p>
+      <p id="resultReward" class="result-reward" aria-live="polite"></p>
       <div class="overlay-buttons">
         <button id="rematchBtn" class="btn primary span2" type="button">REMATCH</button>
         <button id="changeBtn" class="btn ghost span2" type="button">CHANGE ROBOTS</button>
@@ -442,7 +694,8 @@ const CONFIG = {
   },
   ROBOTS: {
     gyro: {
-      id: 'gyro', name: 'GYRO', number: '07', cls: 'DRUM SPINNER', accent: '#FF6B5E',
+      id: 'gyro', name: 'GYRO', number: '07', cls: 'DRUM SPINNER', body: 'gyro', accent: '#FF6B5E',
+      desc: 'A balanced drum spinner. Quick to turn and easy to drive. Spin the drum and push the nose into a rival.',
       hp: 100, mass: 110, speedKmh: 14, reverseKmh: 6.5,
       halfW: 1.0, halfL: 1.34, accel: 5.4, reverseAccel: 3.6, brake: 9.5,
       rollingResist: 1.25, drag: 0.075, turnRate: 1.68, pivotTurnRate: 0.58, turnAccel: 9.5,
@@ -452,7 +705,8 @@ const CONFIG = {
       weapon: { type: 'drum', label: 'SPIN', damage: 16, reach: 2.45, arc: 0.72, cooldown: 1.15, windup: 0.06, active: 0.5, recover: 0.42, lunge: 2.4, knock: 4.6, shake: 0.28 }
     },
     lancer: {
-      id: 'lancer', name: 'LANCER', number: '11', cls: 'RAM LANCER', accent: '#3ED6E0',
+      id: 'lancer', name: 'LANCER', number: '11', cls: 'RAM LANCER', body: 'lancer', accent: '#3ED6E0',
+      desc: 'A fast wedge with twin prongs. The dash lunge covers ground in a blink. Hit clean and send rivals sliding.',
       hp: 85, mass: 96, speedKmh: 17, reverseKmh: 7,
       halfW: 0.95, halfL: 1.4, accel: 6.6, reverseAccel: 4.2, brake: 10.5,
       rollingResist: 1.15, drag: 0.065, turnRate: 1.95, pivotTurnRate: 0.7, turnAccel: 11,
@@ -462,7 +716,8 @@ const CONFIG = {
       weapon: { type: 'lance', label: 'DASH', damage: 13, reach: 2.95, arc: 0.42, cooldown: 1.4, windup: 0.1, active: 0.3, recover: 0.36, lunge: 7.2, knock: 6.2, shake: 0.3 }
     },
     bulwark: {
-      id: 'bulwark', name: 'BULWARK', number: '03', cls: 'HAMMER TANK', accent: '#FFB84A',
+      id: 'bulwark', name: 'BULWARK', number: '03', cls: 'HAMMER TANK', body: 'bulwark', accent: '#FFB84A',
+      desc: 'A heavy tank with an overhead hammer. Slow to turn, but one clean slam hurts and throws the rival far.',
       hp: 140, mass: 120, speedKmh: 11, reverseKmh: 5.5,
       halfW: 1.08, halfL: 1.4, accel: 4.2, reverseAccel: 3.0, brake: 8.0,
       rollingResist: 1.4, drag: 0.08, turnRate: 1.35, pivotTurnRate: 0.48, turnAccel: 7.5,
@@ -470,12 +725,55 @@ const CONFIG = {
       wheelRadius: 0.37, wheelScale: 1.14, maxSteerVisual: 0.36, leanRoll: 0.05, leanPitch: 0.009,
       drumIdleSpin: 0, skidSlip: 0.55, skidInterval: 0.04, spraySpeed: 0.9, rearWheelZ: 0.74,
       weapon: { type: 'hammer', label: 'SLAM', damage: 24, reach: 2.7, arc: 0.85, cooldown: 2.1, windup: 0.42, active: 0.2, recover: 0.55, lunge: 1.2, knock: 7.4, shake: 0.42 }
+    },
+    vex: {
+      id: 'vex', name: 'VEX', number: '21', cls: 'RAZOR DRUM', body: 'gyro', accent: '#B48CFF',
+      desc: 'A light glass cannon. The razor drum spins fast and recharges in a flash. Guard the nose: VEX has thin armor.',
+      hp: 90, mass: 88, speedKmh: 15.5, reverseKmh: 7.5,
+      halfW: 0.95, halfL: 1.27, accel: 6.0, reverseAccel: 4.0, brake: 10.2,
+      rollingResist: 1.2, drag: 0.07, turnRate: 1.84, pivotTurnRate: 0.66, turnAccel: 10.4,
+      lateralGrip: 8.3, maxLateralAccel: 6.3, throttleResponse: 8.0, steerResponse: 10.6,
+      wheelRadius: 0.32, wheelScale: 0.95, maxSteerVisual: 0.45, leanRoll: 0.068, leanPitch: 0.012,
+      drumIdleSpin: 2.9, skidSlip: 0.53, skidInterval: 0.034, spraySpeed: 0.9, rearWheelZ: 0.6,
+      weapon: { type: 'drum', label: 'RAZE', damage: 15, reach: 2.35, arc: 0.76, cooldown: 0.95, windup: 0.05, active: 0.42, recover: 0.36, lunge: 2.8, knock: 4.2, shake: 0.24 }
+    },
+    raze: {
+      id: 'raze', name: 'RAZE', number: '44', cls: 'SIEGE RAM', body: 'lancer', accent: '#7BE495',
+      desc: 'A thick wedge built to ram. Slow off the line, but heavy enough to shove most robots over the edge.',
+      hp: 118, mass: 128, speedKmh: 12.5, reverseKmh: 5.8,
+      halfW: 1.0, halfL: 1.42, accel: 4.8, reverseAccel: 3.4, brake: 9.0,
+      rollingResist: 1.3, drag: 0.072, turnRate: 1.5, pivotTurnRate: 0.54, turnAccel: 8.6,
+      lateralGrip: 8.2, maxLateralAccel: 6.0, throttleResponse: 7.0, steerResponse: 9.2,
+      wheelRadius: 0.33, wheelScale: 0.98, maxSteerVisual: 0.4, leanRoll: 0.058, leanPitch: 0.01,
+      drumIdleSpin: 0, skidSlip: 0.55, skidInterval: 0.036, spraySpeed: 0.9, rearWheelZ: 0.7,
+      weapon: { type: 'lance', label: 'RAM', damage: 19, reach: 3.05, arc: 0.46, cooldown: 1.65, windup: 0.14, active: 0.34, recover: 0.44, lunge: 5.6, knock: 7.6, shake: 0.38 }
+    },
+    titan: {
+      id: 'titan', name: 'TITAN', number: '88', cls: 'MEGA HAMMER', body: 'bulwark', accent: '#FF5CA8',
+      desc: 'The biggest hammer in the yard. Very slow, very tough, and every slam lands like a falling crane.',
+      hp: 160, mass: 140, speedKmh: 9.5, reverseKmh: 5.0,
+      halfW: 1.12, halfL: 1.44, accel: 3.8, reverseAccel: 2.8, brake: 7.4,
+      rollingResist: 1.45, drag: 0.082, turnRate: 1.22, pivotTurnRate: 0.44, turnAccel: 7.0,
+      lateralGrip: 7.8, maxLateralAccel: 5.4, throttleResponse: 5.6, steerResponse: 7.6,
+      wheelRadius: 0.38, wheelScale: 1.18, maxSteerVisual: 0.34, leanRoll: 0.046, leanPitch: 0.008,
+      drumIdleSpin: 0, skidSlip: 0.58, skidInterval: 0.042, spraySpeed: 0.9, rearWheelZ: 0.76,
+      weapon: { type: 'hammer', label: 'QUAKE', damage: 28, reach: 2.85, arc: 0.9, cooldown: 2.4, windup: 0.48, active: 0.22, recover: 0.62, lunge: 1.0, knock: 8.4, shake: 0.5 }
     }
   },
   MODES: {
-    drive: { label: 'DRIVE TEST', sub: 'Practice driving. No damage.', battle: false },
-    cpu: { label: '1v1 VS CPU', sub: 'Battle the computer rival.', battle: true },
-    versus: { label: '1v1 2 PLAYERS', sub: 'P1 WASD + F · P2 ARROWS + ENTER', battle: true }
+    drive: { label: 'DRIVE TEST', sub: 'PRACTICE', battle: false },
+    cpu: { label: 'VS CPU', sub: 'QUICK FIGHT', battle: true },
+    versus: { label: '2 PLAYERS', sub: 'FIGHT A FRIEND', battle: true }
+  },
+  DIFFICULTY: {
+    rookie: { label: 'ROOKIE', turn: 1.9, delay: 0.5, throttle: 0.72, edgeLook: 3.1, wobble: 0.12, coins: 40, hpBonus: 20 },
+    pro: { label: 'PRO', turn: 2.6, delay: 0.16, throttle: 0.95, edgeLook: 2.4, wobble: 0.07, coins: 65, hpBonus: 25 },
+    ace: { label: 'ACE', turn: 3.4, delay: 0.03, throttle: 1.0, edgeLook: 1.9, wobble: 0.03, coins: 100, hpBonus: 35 }
+  },
+  UPGRADES: {
+    armor: { label: 'ARMOR', step: 15, max: 3, costs: [60, 120, 200], unit: 'HP' },
+    motor: { label: 'MOTOR', step: 1.2, max: 3, costs: [50, 100, 180], unit: 'KM/H' },
+    weapon: { label: 'WEAPON', step: 2, max: 3, costs: [80, 150, 240], unit: 'DMG' }
   },
   AI: {
     turnGain: 2.6, attackDelay: 0.16, edgeLook: 2.4, crateLook: 0.9, steerWobble: 0.07
@@ -508,6 +806,7 @@ const CONFIG = {
     high: { fov: 50, offset: [0, 17.5, 11.5], lookHeight: 0.2, posLag: 4.5 },
     side: { fov: 46, offset: [14.5, 5.4, 0.6], lookHeight: 0.8, posLag: 5.0 },
     versus: { height: 15.5, back: 9.5, zoom: 0.42, lookHeight: 0.3 },
+    preview: { distance: 5.2, height: 2.7, lookAhead: 1.0, lookHeight: 0.55, fov: 44 },
     shotLag: 5.0,
     shakeDecay: 7.5,
     shakePosition: 0.12,
@@ -560,7 +859,7 @@ const CONFIG = {
   },
   SAVE: {
     key: 'boltbrawl_save',
-    version: 2
+    version: 3
   }
 };
 
@@ -589,10 +888,17 @@ const dom = {
   attackBtn: $('attackBtn'), attackLabel: $('attackLabel'), pad: $('pad'), padAtk: $('padAtk'),
   battleBar: $('battleBar'), chipP1: $('chipP1'), chipP2: $('chipP2'),
   p1Name: $('p1Name'), p2Name: $('p2Name'), p1Hp: $('p1Hp'), p2Hp: $('p2Hp'), p1HpNum: $('p1HpNum'), p2HpNum: $('p2HpNum'),
-  menuOverlay: $('menuOverlay'), modeRow: $('modeRow'), colP1: $('colP1'), colP2: $('colP2'),
-  titleP1: $('titleP1'), titleP2: $('titleP2'), pickP1: $('pickP1'), pickP2: $('pickP2'),
-  menuStart: $('menuStart'), menuNote: $('menuNote'),
-  resultOverlay: $('resultOverlay'), resultTitle: $('resultTitle'), resultCopy: $('resultCopy'),
+  menuOverlay: $('menuOverlay'), modeRow: $('modeRow'), diffWrap: $('diffWrap'), diffRow: $('diffRow'),
+  menuStart: $('menuStart'), menuStartLabel: $('menuStartLabel'), menuStartSub: $('menuStartSub'),
+  rivalPrev: $('rivalPrev'), rivalNext: $('rivalNext'), rivalName: $('rivalName'), rivalCls: $('rivalCls'),
+  goalText: $('goalText'), goalFill: $('goalFill'), coinCount: $('coinCount'), trophyCount: $('trophyCount'),
+  soundBtn: $('soundBtn'), wsCoins: $('wsCoins'), wsList: $('wsList'), wsName: $('wsName'),
+  carPrev: $('carPrev'), carNext: $('carNext'), carName: $('carName'), carCls: $('carCls'),
+  infoName: $('infoName'), infoFeat: $('infoFeat'), infoDesc: $('infoDesc'),
+  stHp: $('stHp'), stHpBar: $('stHpBar'), stSpeed: $('stSpeed'), stSpeedBar: $('stSpeedBar'),
+  stPush: $('stPush'), stPushBar: $('stPushBar'), stReload: $('stReload'), stReloadBar: $('stReloadBar'),
+  chooseBtn: $('chooseBtn'), paintName: $('paintName'), swatches: $('swatches'), trickList: $('trickList'),
+  resultOverlay: $('resultOverlay'), resultTitle: $('resultTitle'), resultCopy: $('resultCopy'), resultReward: $('resultReward'),
   rematchBtn: $('rematchBtn'), changeBtn: $('changeBtn')
 };
 
@@ -605,8 +911,10 @@ const DUMMY = new THREE.Object3D();
 const state = {
   phase: 'loading',          // 'loading' | 'menu' | 'drive'
   mode: 'drive',             // 'drive' | 'cpu' | 'versus'
-  setup: { mode: 'drive', p1: 'gyro', p2: 'lancer' },
-  menu: { mode: 'drive', p1: 'gyro', p2: 'lancer' },
+  setup: { mode: 'cpu', p1: 'gyro', p2: 'lancer' },
+  menu: { mode: 'cpu', p1: 'gyro', p2: 'lancer' },
+  difficulty: 'pro',         // 'rookie' | 'pro' | 'ace'
+  tab: 'fight',              // garage tab: 'fight' | 'robots' | 'workshop' | 'paint' | 'tricks'
   paused: false,
   roundOver: false,
   roundTimer: 0,
@@ -663,7 +971,9 @@ function buildArenaColliders() {
 }
 
 function makeFighter(defId, index, spawn, control) {
-  const D = CONFIG.ROBOTS[defId];
+  const base = CONFIG.ROBOTS[defId];
+  // Player 1 uses the tuned copy: workshop upgrades and chosen paint.
+  const D = index === 0 ? tunedDef(defId, base) : base;
   const inertia = D.mass * (Math.pow(D.halfW * 2, 2) + Math.pow(D.halfL * 2, 2)) / 12;
   return {
     def: D, index, control,
@@ -1848,8 +2158,9 @@ function buildFighterVisual(f) {
   root.rotation.y = f.yaw;
   scene.add(root);
   const vis = { root, lean, model, wheels: [], pivots: [], drum: null, hammer: null };
-  if (D.id === 'lancer') addLancerBody(model, M, vis, D);
-  else if (D.id === 'bulwark') addBulwarkBody(model, M, vis, D);
+  const body = D.body || D.id;
+  if (body === 'lancer') addLancerBody(model, M, vis, D);
+  else if (body === 'bulwark') addBulwarkBody(model, M, vis, D);
   else addGyroBody(model, M, vis, D);
   return vis;
 }
@@ -2031,19 +2342,20 @@ const AI = {
     const D = f.def, W = D.weapon;
     if (!target || !target.alive || target.fall.active) return { throttle: 0, steer: 0 };
     const A = CONFIG.AI;
+    const DF = CONFIG.DIFFICULTY[state.difficulty] || CONFIG.DIFFICULTY.pro;
     f.aiDelay = Math.max(0, f.aiDelay - dt);
 
     const dx = target.x - f.x, dz = target.z - f.z;
     const dist = Math.hypot(dx, dz) || 0.001;
     const diff = wrapAngle(Math.atan2(-dx, -dz) - f.yaw);
-    let steer = clamp(-diff * A.turnGain, -1, 1);
-    let throttle = 0.95;
+    let steer = clamp(-diff * DF.turn, -1, 1);
+    let throttle = DF.throttle;
     if (Math.abs(diff) > 1.0) throttle = 0.3;
     else if (dist < 1.9) throttle = 0.45;
 
     // Look ahead along the nose and turn away from open edges.
     const Fx = -Math.sin(f.yaw), Fz = -Math.cos(f.yaw);
-    const ax = f.x + Fx * A.edgeLook, az = f.z + Fz * A.edgeLook;
+    const ax = f.x + Fx * DF.edgeLook, az = f.z + Fz * DF.edgeLook;
     if (isOutsideArena(ax, az)) {
       const back = Math.atan2(f.x, f.z); // yaw that heads back toward the centre
       steer = clamp(-wrapAngle(back - f.yaw) * 2.8, -1, 1);
@@ -2060,14 +2372,14 @@ const AI = {
       }
     }
     // Small wobble so the rival does not feel like a machine.
-    steer = clamp(steer + Math.sin(state.time * 1.7 + f.index * 2.1) * A.steerWobble, -1, 1);
+    steer = clamp(steer + Math.sin(state.time * 1.7 + f.index * 2.1) * DF.wobble, -1, 1);
 
     // Fire when the player sits inside the weapon arc.
     if (!f.atk.active && f.atk.cd <= 0) {
       const facing = (dx * Fx + dz * Fz) / dist;
       if (dist < W.reach + target.boundR * 0.45 && facing > Math.cos(W.arc + 0.3)) {
         if (f.aiDelay <= 0) {
-          f.aiDelay = A.attackDelay + rand(0, 0.12);
+          f.aiDelay = DF.delay + rand(0, 0.12);
           tryAttack(f);
         }
       }
@@ -3124,12 +3436,18 @@ function updateCamera(dt, alpha) {
   } else if (mode === 'chase') {
     cameraRig.yaw = cameraRig.snap ? yaw : dampAngle(cameraRig.yaw, yaw, cfg.yawLag, dt);
     const bx = Math.sin(cameraRig.yaw), bz = Math.cos(cameraRig.yaw);
-    desiredX = px + bx * cfg.distance;
-    desiredY = cfg.height;
-    desiredZ = pz + bz * cfg.distance;
-    lookX = px + Fx * cfg.lookAhead;
-    lookY = cfg.lookHeight;
-    lookZ = pz + Fz * cfg.lookAhead;
+    // The garage menu uses a closer, lower framing so the robot fills the stage.
+    const pv = state.phase === 'menu';
+    const dist = pv ? C.preview.distance : cfg.distance;
+    const hgt = pv ? C.preview.height : cfg.height;
+    const ahead = pv ? C.preview.lookAhead : cfg.lookAhead;
+    const lookH = pv ? C.preview.lookHeight : cfg.lookHeight;
+    desiredX = px + bx * dist;
+    desiredY = hgt;
+    desiredZ = pz + bz * dist;
+    lookX = px + Fx * ahead;
+    lookY = lookH;
+    lookZ = pz + Fz * ahead;
   } else if (mode === 'high') {
     cameraRig.yaw = yaw;
     desiredX = px + cfg.offset[0];
@@ -3173,7 +3491,8 @@ function updateCamera(dt, alpha) {
   }
 
   // Smooth field of view changes between views.
-  camera.fov = lerp(camera.fov, cfg.fov, damp(5.0, dt));
+  const wantFov = (state.phase === 'menu' && mode === 'chase') ? C.preview.fov : cfg.fov;
+  camera.fov = lerp(camera.fov, wantFov, damp(5.0, dt));
   camera.updateProjectionMatrix();
   camera.lookAt(cameraRig.target);
 
@@ -3604,7 +3923,8 @@ const AUDIO = {
 };
 
 // ============================================================================
-// UI — weapon sounds, menu, robot select, HUD readouts, pause and results.
+// UI — weapon sounds, garage menu, robot select, workshop, paint, HUD, pause
+// and results. Coins and trophies come from CPU battle wins.
 // ============================================================================
 AUDIO.attack = function (type) {
   if (!this.ctx) return;
@@ -3660,6 +3980,45 @@ AUDIO.hit = function (strength) {
   }
 };
 
+// Menu sounds: coin chime for a purchase, low buzz for a refusal.
+AUDIO.coin = function () {
+  if (!this.ctx) return;
+  const ctx = this.ctx, t = ctx.currentTime;
+  [880, 1320].forEach((f, i) => {
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(f, t + i * 0.07);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t + i * 0.07);
+    g.gain.exponentialRampToValueAtTime(CONFIG.AUDIO.clickGain * 1.3, t + i * 0.07 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.07 + 0.16);
+    osc.connect(g); g.connect(this.master);
+    osc.start(t + i * 0.07); osc.stop(t + i * 0.07 + 0.18);
+  });
+};
+
+AUDIO.deny = function () {
+  if (!this.ctx) return;
+  const ctx = this.ctx, t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(150, t);
+  osc.frequency.exponentialRampToValueAtTime(95, t + 0.14);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(CONFIG.AUDIO.clickGain * 0.8, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+  osc.connect(g); g.connect(this.master);
+  osc.start(t); osc.stop(t + 0.18);
+};
+
+// Sound mute switch: the master gain follows the saved setting.
+AUDIO.applyMute = function () {
+  if (this.master) this.master.gain.value = this.muted ? 0 : CONFIG.AUDIO.master;
+};
+const audioUnlockBase = AUDIO.unlock.bind(AUDIO);
+AUDIO.unlock = function () { audioUnlockBase(); this.applyMute(); };
+
 const UI = {
   showToast(text, ms = CONFIG.UI.toastMs) {
     dom.toast.textContent = text;
@@ -3669,70 +4028,298 @@ const UI = {
   }
 };
 
-function bindUI() {
-  dom.cameraBtn.addEventListener('click', () => cycleCamera());
-  dom.pauseBtn.addEventListener('click', () => togglePause());
-  dom.resumeBtn.addEventListener('click', () => { setPaused(false); AUDIO.click(); });
-  dom.restartBtn.addEventListener('click', () => {
-    setPaused(false);
-    startMatch(state.setup);
-    AUDIO.click();
-    UI.showToast(isBattle() ? 'ROUND RESET' : 'DRIVE TEST RESET', 1200);
-  });
-  dom.pauseMenuBtn.addEventListener('click', () => { AUDIO.click(); openMenu(); });
-  dom.pauseCamBtn.addEventListener('click', () => cycleCamera());
-  dom.menuStart.addEventListener('click', () => startFromMenu());
-  dom.rematchBtn.addEventListener('click', () => { AUDIO.click(); startMatch(state.setup); });
-  dom.changeBtn.addEventListener('click', () => { AUDIO.click(); openMenu(); });
+// ---------------------------------------------------------------------------
+// Garage menu data helpers.
+// ---------------------------------------------------------------------------
+const PAINTS = ['#FF6B5E', '#3ED6E0', '#FFB84A', '#B48CFF', '#7BE495', '#F4F1EA', '#FF5CA8', '#5B8CFF'];
+const UP_KINDS = ['armor', 'motor', 'weapon'];
+
+function robotIds() { return Object.keys(CONFIG.ROBOTS); }
+
+/** Next or previous robot id in the roster, skipping one id when given. */
+function stepRobotId(cur, dir, skip) {
+  const ids = robotIds().filter((id) => id !== skip);
+  const i = ids.indexOf(cur);
+  return ids[(i + dir + ids.length) % ids.length];
 }
 
-function cardHtml(id, D) {
-  return '<button class="pick-card" type="button" data-id="' + id + '" style="--accent:' + D.accent + '">' +
-    '<span class="pc-name">' + D.name + '</span>' +
-    '<span class="pc-cls">' + D.cls + '</span>' +
-    '<span class="pc-stats"><span>SPD <b>' + D.speedKmh + '</b></span><span>HP <b>' + D.hp + '</b></span><span>DMG <b>' + D.weapon.damage + '</b></span></span>' +
-    '</button>';
+function upLevels(id) {
+  const u = (SAVE.data.upgrades && SAVE.data.upgrades[id]) || {};
+  const out = {};
+  for (const kind of UP_KINDS) out[kind] = clamp(u[kind] | 0, 0, CONFIG.UPGRADES[kind].max);
+  return out;
 }
 
+/** Player 1's effective robot: base stats plus workshop upgrades and paint. */
+function tunedDef(defId, base) {
+  if (!base) base = CONFIG.ROBOTS[defId];
+  const U = CONFIG.UPGRADES;
+  const lv = upLevels(defId);
+  const out = Object.assign({}, base);
+  out.weapon = Object.assign({}, base.weapon);
+  out.hp = base.hp + lv.armor * U.armor.step;
+  out.speedKmh = Math.round((base.speedKmh + lv.motor * U.motor.step) * 10) / 10;
+  out.weapon.damage = base.weapon.damage + lv.weapon * U.weapon.step;
+  const paint = SAVE.data.paint && SAVE.data.paint[defId];
+  if (paint) out.accent = paint;
+  out.up = lv;
+  return out;
+}
+
+function difficulty() {
+  return CONFIG.DIFFICULTY[state.difficulty] || CONFIG.DIFFICULTY.pro;
+}
+
+function refreshWallet() {
+  dom.coinCount.textContent = String(SAVE.data.coins);
+  dom.trophyCount.textContent = String(SAVE.data.trophies);
+  dom.wsCoins.textContent = String(SAVE.data.coins);
+  const on = SAVE.data.sound !== false;
+  dom.soundBtn.classList.toggle('muted', !on);
+  dom.soundBtn.setAttribute('aria-pressed', on ? 'false' : 'true');
+}
+
+function applySound() {
+  const on = SAVE.data.sound !== false;
+  AUDIO.muted = !on;
+  if (AUDIO.applyMute) AUDIO.applyMute();
+  refreshWallet();
+}
+
+// ---------------------------------------------------------------------------
+// Garage menu rendering.
+// ---------------------------------------------------------------------------
 function buildMenuUI() {
+  // Battle mode buttons.
   let modeHtml = '';
   for (const id of Object.keys(CONFIG.MODES)) {
     const M = CONFIG.MODES[id];
-    modeHtml += '<button class="mode-btn" type="button" data-mode="' + id + '"><b>' + M.label + '</b><small>' + M.sub + '</small></button>';
+    modeHtml += '<button class="mode-btn' + (id === 'drive' ? ' drive' : '') + '" type="button" data-mode="' + id + '"><b>' + M.label + '</b><small>' + M.sub + '</small></button>';
   }
   dom.modeRow.innerHTML = modeHtml;
-  let p1 = '', p2 = '';
-  for (const id of Object.keys(CONFIG.ROBOTS)) {
-    p1 += cardHtml(id, CONFIG.ROBOTS[id]);
-    p2 += cardHtml(id, CONFIG.ROBOTS[id]);
-  }
-  dom.pickP1.innerHTML = p1;
-  dom.pickP2.innerHTML = p2;
-
   dom.modeRow.querySelectorAll('.mode-btn').forEach((b) => {
     b.addEventListener('click', () => {
       state.menu.mode = b.dataset.mode;
       AUDIO.click();
-      refreshMenu(true);
+      refreshMenu(false);
     });
   });
-  const pickHandler = (slot) => (e) => {
-    const card = e.target.closest('.pick-card');
-    if (!card) return;
-    state.menu[slot] = card.dataset.id;
+
+  // CPU level buttons.
+  let diffHtml = '';
+  for (const id of Object.keys(CONFIG.DIFFICULTY)) {
+    diffHtml += '<button class="diff-btn" type="button" data-diff="' + id + '">' + CONFIG.DIFFICULTY[id].label + '</button>';
+  }
+  dom.diffRow.innerHTML = diffHtml;
+  dom.diffRow.querySelectorAll('.diff-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.difficulty = b.dataset.diff;
+      SAVE.data.difficulty = state.difficulty;
+      SAVE.save();
+      AUDIO.click();
+      refreshMenu(false);
+    });
+  });
+
+  // Left navigation tabs.
+  dom.menuOverlay.querySelectorAll('.nav-btn').forEach((b) => {
+    b.addEventListener('click', () => { AUDIO.click(); setTab(b.dataset.tab); });
+  });
+
+  // Robot carousel.
+  dom.carPrev.addEventListener('click', () => {
+    state.menu.p1 = stepRobotId(state.menu.p1, -1, null);
+    if (state.menu.p2 === state.menu.p1) state.menu.p2 = stepRobotId(state.menu.p1, 1, state.menu.p1);
     AUDIO.click();
     refreshMenu(true);
-  };
-  dom.pickP1.addEventListener('click', pickHandler('p1'));
-  dom.pickP2.addEventListener('click', pickHandler('p2'));
+  });
+  dom.carNext.addEventListener('click', () => {
+    state.menu.p1 = stepRobotId(state.menu.p1, 1, null);
+    if (state.menu.p2 === state.menu.p1) state.menu.p2 = stepRobotId(state.menu.p1, -1, state.menu.p1);
+    AUDIO.click();
+    refreshMenu(true);
+  });
+
+  // Opponent selector.
+  dom.rivalPrev.addEventListener('click', () => {
+    state.menu.p2 = stepRobotId(state.menu.p2, -1, state.menu.p1);
+    AUDIO.click();
+    refreshMenu(false);
+  });
+  dom.rivalNext.addEventListener('click', () => {
+    state.menu.p2 = stepRobotId(state.menu.p2, 1, state.menu.p1);
+    AUDIO.click();
+    refreshMenu(false);
+  });
+
+  // Workshop purchase clicks.
+  dom.wsList.addEventListener('click', (e) => {
+    const btn = e.target.closest('.up-btn');
+    if (!btn || !btn.dataset.up) return;
+    buyUpgrade(btn.dataset.up);
+  });
+
+  // Paint swatch clicks.
+  dom.swatches.addEventListener('click', (e) => {
+    const sw = e.target.closest('.swatch');
+    if (sw) paintRobot(sw.dataset.color);
+  });
+
+  // Tricks sheet text.
+  dom.trickList.innerHTML =
+    '<div class="trick"><kbd>W A S D</kbd><span>Drive your robot. Arrows work too.</span></div>' +
+    '<div class="trick"><kbd>SPACE / F</kbd><span>Fire your weapon. It hits in front of the nose.</span></div>' +
+    '<div class="trick"><kbd>C</kbd><span>Change the camera view.</span></div>' +
+    '<div class="trick"><kbd>ESC</kbd><span>Pause the fight.</span></div>' +
+    '<div class="trick"><kbd>TOUCH</kbd><span>Left thumb drives. Right thumb attacks.</span></div>' +
+    '<div class="trick"><kbd>P2</kbd><span>Player 2: arrow keys and Enter, or the corner pad.</span></div>' +
+    '<div class="trick"><kbd>EDGES</kbd><span>Open edges drop you in the water. Stay on the deck.</span></div>' +
+    '<div class="trick"><kbd>COINS</kbd><span>Win CPU fights to earn coins. Spend them in the workshop.</span></div>' +
+    '<div class="trick"><kbd>PAINT</kbd><span>Every robot takes any paint color for free.</span></div>';
+
+  dom.chooseBtn.addEventListener('click', () => {
+    AUDIO.click();
+    UI.showToast(state.menu.p1.toUpperCase() + ' SELECTED', 1000);
+    setTab('fight');
+  });
+  dom.soundBtn.addEventListener('click', () => {
+    SAVE.data.sound = SAVE.data.sound === false;
+    SAVE.save();
+    applySound();
+    AUDIO.unlock();
+    AUDIO.click();
+  });
+  dom.menuStart.addEventListener('click', () => startFromMenu());
+}
+
+function setTab(tab) {
+  state.tab = tab;
+  dom.menuOverlay.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('sel', b.dataset.tab === tab));
+  dom.menuOverlay.querySelectorAll('.tab').forEach((t) => t.classList.toggle('open', t.id === 'tab' + tab.charAt(0).toUpperCase() + tab.slice(1)));
+}
+
+function renderRobotInfo(id) {
+  const base = CONFIG.ROBOTS[id];
+  const D = tunedDef(id, base);
+  const W = D.weapon;
+  dom.carName.textContent = D.name;
+  dom.carCls.textContent = D.cls + ' · ' + D.number;
+  dom.infoName.textContent = D.name;
+  dom.infoDesc.textContent = base.desc || '';
+  dom.infoFeat.innerHTML =
+    '<li><i>1</i> ' + W.label + ' <em>' + W.damage + ' DMG · ' + W.reach.toFixed(2) + ' M REACH</em></li>' +
+    '<li><i>2</i> ' + D.hp + ' ARMOR <em>' + D.mass + ' KG PUSH</em></li>' +
+    '<li><i>3</i> ' + D.speedKmh + ' KM/H <em>' + D.cls + '</em></li>';
+  dom.stHp.textContent = D.hp + ' HP';
+  dom.stHpBar.style.width = clamp(D.hp / 170, 0.08, 1) * 100 + '%';
+  dom.stSpeed.textContent = D.speedKmh + ' KM/H';
+  dom.stSpeedBar.style.width = clamp(D.speedKmh / 19, 0.08, 1) * 100 + '%';
+  dom.stPush.textContent = D.mass + ' KG';
+  dom.stPushBar.style.width = clamp(D.mass / 150, 0.08, 1) * 100 + '%';
+  dom.stReload.textContent = W.cooldown.toFixed(2) + ' S';
+  dom.stReloadBar.style.width = clamp(1 - W.cooldown / 2.7, 0.06, 1) * 100 + '%';
+  dom.wsName.textContent = D.name;
+  dom.paintName.textContent = D.name;
+}
+
+function renderGoal() {
+  const id = state.menu.p1;
+  const lv = upLevels(id);
+  let best = null;
+  for (const kind of UP_KINDS) {
+    const U = CONFIG.UPGRADES[kind];
+    if (lv[kind] >= U.max) continue;
+    const cost = U.costs[lv[kind]];
+    if (!best || cost < best.cost) best = { kind, cost, next: lv[kind] + 1 };
+  }
+  if (!best) {
+    dom.goalText.textContent = CONFIG.ROBOTS[id].name + ': ALL UPGRADES MAXED';
+    dom.goalFill.style.width = '100%';
+    return;
+  }
+  const U = CONFIG.UPGRADES[best.kind];
+  const left = Math.max(0, best.cost - SAVE.data.coins);
+  dom.goalText.textContent = left > 0
+    ? left + ' more coins: ' + U.label + ' LV ' + best.next
+    : 'READY: ' + U.label + ' LV ' + best.next + ' IN WORKSHOP';
+  dom.goalFill.style.width = clamp(SAVE.data.coins / best.cost, 0, 1) * 100 + '%';
+}
+
+function renderWorkshop() {
+  const id = state.menu.p1;
+  const base = CONFIG.ROBOTS[id];
+  const lv = upLevels(id);
+  const coins = SAVE.data.coins;
+  let html = '';
+  for (const kind of UP_KINDS) {
+    const U = CONFIG.UPGRADES[kind];
+    const level = lv[kind];
+    const maxed = level >= U.max;
+    const cost = maxed ? 0 : U.costs[level];
+    let now = 0, next = 0;
+    if (kind === 'armor') { now = base.hp + level * U.step; next = now + U.step; }
+    else if (kind === 'motor') { now = Math.round((base.speedKmh + level * U.step) * 10) / 10; next = Math.round((now + U.step) * 10) / 10; }
+    else { now = base.weapon.damage + level * U.step; next = now + U.step; }
+    let pips = '';
+    for (let i = 0; i < U.max; i++) pips += '<i' + (i < level ? ' class="on"' : '') + '></i>';
+    const sub = '+' + U.step + ' ' + U.unit + ' PER LEVEL · NOW ' + now + (maxed ? '' : ' → ' + next);
+    const btn = maxed
+      ? '<button class="up-btn maxed" type="button" data-up="' + kind + '">MAXED</button>'
+      : '<button class="up-btn' + (coins < cost ? ' lack' : '') + '" type="button" data-up="' + kind + '">' + cost + ' COINS</button>';
+    html += '<div class="up-card"><div class="up-head"><b>' + U.label + ' LV ' + level + '</b><span class="pips">' + pips + '</span></div>' +
+      '<div class="up-sub">' + sub + '</div>' + btn + '</div>';
+  }
+  dom.wsList.innerHTML = html;
+}
+
+function renderPaint() {
+  const id = state.menu.p1;
+  const D = tunedDef(id);
+  let html = '';
+  for (const c of PAINTS) {
+    html += '<button class="swatch' + (c.toLowerCase() === D.accent.toLowerCase() ? ' sel' : '') + '" type="button" data-color="' + c + '" style="--sw:' + c + '" aria-label="Paint ' + c + '"></button>';
+  }
+  dom.swatches.innerHTML = html;
+}
+
+function buyUpgrade(kind) {
+  const id = state.menu.p1;
+  const U = CONFIG.UPGRADES[kind];
+  if (!U) return;
+  const lv = upLevels(id)[kind];
+  if (lv >= U.max) { AUDIO.deny(); return; }
+  const cost = U.costs[lv];
+  if (SAVE.data.coins < cost) {
+    AUDIO.deny();
+    UI.showToast('NEED ' + (cost - SAVE.data.coins) + ' MORE COINS', 1200);
+    return;
+  }
+  SAVE.data.coins -= cost;
+  if (!SAVE.data.upgrades[id]) SAVE.data.upgrades[id] = { armor: 0, motor: 0, weapon: 0 };
+  SAVE.data.upgrades[id][kind] = lv + 1;
+  SAVE.save();
+  AUDIO.coin();
+  UI.showToast(CONFIG.ROBOTS[id].name + ' · ' + U.label + ' LV ' + (lv + 1), 1300);
+  refreshMenu(false);
+}
+
+function paintRobot(color) {
+  const id = state.menu.p1;
+  if (!PAINTS.includes(color)) return;
+  if (!SAVE.data.paint) SAVE.data.paint = {};
+  SAVE.data.paint[id] = color;
+  SAVE.save();
+  AUDIO.click();
+  refreshMenu(true);
 }
 
 function normalizeMenu(m) {
-  const out = { mode: 'drive', p1: 'gyro', p2: 'lancer' };
+  const out = { mode: 'cpu', p1: 'gyro', p2: 'lancer' };
   if (m && typeof m === 'object') {
     if (CONFIG.MODES[m.mode]) out.mode = m.mode;
     if (CONFIG.ROBOTS[m.p1]) out.p1 = m.p1;
     if (CONFIG.ROBOTS[m.p2]) out.p2 = m.p2;
+    if (out.p2 === out.p1) out.p2 = out.p1 === 'gyro' ? 'lancer' : 'gyro';
   }
   return out;
 }
@@ -3740,15 +4327,22 @@ function normalizeMenu(m) {
 function refreshMenu(rebuildPreview) {
   const m = state.menu;
   const mode = CONFIG.MODES[m.mode];
+  const R = CONFIG.ROBOTS[m.p2];
+  refreshWallet();
+  renderRobotInfo(m.p1);
+  dom.rivalName.textContent = R.name;
+  dom.rivalCls.textContent = R.cls + ' · ' + R.number;
   dom.modeRow.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('sel', b.dataset.mode === m.mode));
-  dom.pickP1.querySelectorAll('.pick-card').forEach((c) => c.classList.toggle('sel', c.dataset.id === m.p1));
-  dom.pickP2.querySelectorAll('.pick-card').forEach((c) => c.classList.toggle('sel', c.dataset.id === m.p2));
-  dom.colP2.classList.toggle('dim', !mode.battle);
-  dom.titleP1.textContent = m.mode === 'versus' ? 'PLAYER 1' : 'YOUR ROBOT';
-  dom.titleP2.textContent = m.mode === 'versus' ? 'PLAYER 2' : (m.mode === 'cpu' ? 'CPU RIVAL' : 'RIVAL');
-  dom.menuNote.textContent = mode.battle
-    ? (m.mode === 'versus' && isTouch ? 'P1 JOY + ATK · P2 PAD' : mode.sub)
-    : 'Practice driving. The attack button still works.';
+  dom.diffWrap.classList.toggle('hide', m.mode !== 'cpu');
+  dom.diffRow.querySelectorAll('.diff-btn').forEach((b) => b.classList.toggle('sel', b.dataset.diff === state.difficulty));
+  dom.menuStart.classList.toggle('coral', m.mode === 'drive');
+  dom.menuStartLabel.textContent = m.mode === 'drive' ? 'DRIVE' : 'FIGHT';
+  dom.menuStartSub.textContent = m.mode === 'drive'
+    ? 'DRIVE TEST · NO DAMAGE'
+    : (m.mode === 'versus' ? '2 PLAYERS · ' + R.name : 'VS CPU · ' + R.name + ' · ' + difficulty().label);
+  renderGoal();
+  renderWorkshop();
+  renderPaint();
   if (rebuildPreview && state.phase === 'menu') startMatch(state.menu, true);
 }
 
@@ -3783,10 +4377,11 @@ function startMatch(setup, preview = false) {
   clearKeys(); releaseJoy(); releasePad();
 
   const battle = CONFIG.MODES[m.mode].battle;
-  if (battle) {
+  if (battle && !preview) {
     fighters.push(makeFighter(m.p1, 0, { x: -3.4, z: 4.4, yaw: -Math.PI / 2 }, 'p1'));
     fighters.push(makeFighter(m.p2, 1, { x: 3.4, z: 4.4, yaw: Math.PI / 2 }, m.mode === 'versus' ? 'p2' : 'ai'));
   } else {
+    // Menu preview and drive test show the player's robot alone on the deck.
     fighters.push(makeFighter(m.p1, 0, CONFIG.ARENA.spawn, 'p1'));
   }
   robot = fighters[0];
@@ -3806,7 +4401,7 @@ function startMatch(setup, preview = false) {
   dom.pauseCopy.textContent = battle
     ? 'Boltbrawl is on hold. Pick up the fight when you are ready.'
     : robot.def.name + ' is holding position on the drydock. Resume the drive test when you are ready.';
-  if (battle) {
+  if (fighters.length > 1) {
     dom.p1Name.textContent = fighters[0].def.name;
     dom.p2Name.textContent = fighters[1].def.name;
   }
@@ -3839,6 +4434,7 @@ function startMatch(setup, preview = false) {
 function openMenu() {
   state.menu = normalizeMenu(state.setup);
   clearKeys(); releaseJoy(); releasePad();
+  setTab('fight');
   startMatch(state.menu, true);
   dom.hud.className = 'hud off';
   dom.menuOverlay.classList.add('open');
@@ -3868,6 +4464,26 @@ function showResult() {
   dom.resultCopy.textContent = w && l
     ? w.def.name + ' takes the round. ' + state.roundWhy + '.'
     : 'Both robots are out of the fight.';
+
+  // Coins and trophies only come from a CPU battle win.
+  let reward = 0;
+  if (state.mode === 'cpu' && w) {
+    if (w.index === 0) {
+      const DF = difficulty();
+      reward = DF.coins + Math.round(clamp(w.hp / w.maxHp, 0, 1) * DF.hpBonus);
+      SAVE.data.coins += reward;
+      SAVE.data.wins += 1;
+      SAVE.data.trophies += 1;
+      SAVE.save();
+      refreshWallet();
+      AUDIO.coin();
+    } else {
+      SAVE.data.losses += 1;
+      SAVE.save();
+    }
+  }
+  dom.resultReward.textContent = reward > 0 ? '+' + reward + ' COINS · +1 TROPHY' : '';
+  dom.resultReward.classList.toggle('show', reward > 0);
   dom.resultOverlay.classList.add('open');
   dom.resultOverlay.setAttribute('aria-hidden', 'false');
 }
@@ -3938,11 +4554,30 @@ function updateHUD() {
   if (isBattle()) drawHpHud(false);
 }
 
+function bindUI() {
+  dom.cameraBtn.addEventListener('click', () => cycleCamera());
+  dom.pauseBtn.addEventListener('click', () => togglePause());
+  dom.resumeBtn.addEventListener('click', () => { setPaused(false); AUDIO.click(); });
+  dom.restartBtn.addEventListener('click', () => {
+    setPaused(false);
+    startMatch(state.setup);
+    AUDIO.click();
+    UI.showToast(isBattle() ? 'ROUND RESET' : 'DRIVE TEST RESET', 1200);
+  });
+  dom.pauseMenuBtn.addEventListener('click', () => { AUDIO.click(); openMenu(); });
+  dom.pauseCamBtn.addEventListener('click', () => cycleCamera());
+  dom.rematchBtn.addEventListener('click', () => { AUDIO.click(); startMatch(state.setup); });
+  dom.changeBtn.addEventListener('click', () => { AUDIO.click(); openMenu(); });
+}
 // ============================================================================
 // SAVE — tiny versioned localStorage record. Bad or old data is ignored safely.
+// Keeps camera, menu pick, difficulty, coins, career, upgrades, paint and sound.
 // ============================================================================
 const SAVE = {
-  data: { version: CONFIG.SAVE.version, cameraMode: 'chase', menu: { mode: 'drive', p1: 'gyro', p2: 'lancer' } },
+  data: {
+    version: CONFIG.SAVE.version, cameraMode: 'chase', menu: { mode: 'cpu', p1: 'gyro', p2: 'lancer' },
+    difficulty: 'pro', coins: 50, wins: 0, losses: 0, trophies: 0, upgrades: {}, paint: {}, sound: true
+  },
   load() {
     try {
       const raw = localStorage.getItem(CONFIG.SAVE.key);
@@ -3952,12 +4587,31 @@ const SAVE = {
       if (obj.version !== CONFIG.SAVE.version) return;
       if (CONFIG.CAMERA.modes.includes(obj.cameraMode)) this.data.cameraMode = obj.cameraMode;
       if (obj.menu && typeof obj.menu === 'object') this.data.menu = normalizeMenu(obj.menu);
+      if (obj.difficulty && CONFIG.DIFFICULTY[obj.difficulty]) this.data.difficulty = obj.difficulty;
+      if (Number.isFinite(obj.coins)) this.data.coins = Math.max(0, Math.round(obj.coins));
+      if (Number.isFinite(obj.wins)) this.data.wins = Math.max(0, Math.round(obj.wins));
+      if (Number.isFinite(obj.losses)) this.data.losses = Math.max(0, Math.round(obj.losses));
+      if (Number.isFinite(obj.trophies)) this.data.trophies = Math.max(0, Math.round(obj.trophies));
+      if (obj.upgrades && typeof obj.upgrades === 'object') {
+        for (const id of Object.keys(CONFIG.ROBOTS)) {
+          const u = obj.upgrades[id];
+          if (!u || typeof u !== 'object') continue;
+          const out = {};
+          for (const kind of Object.keys(CONFIG.UPGRADES)) out[kind] = clamp(u[kind] | 0, 0, CONFIG.UPGRADES[kind].max);
+          this.data.upgrades[id] = out;
+        }
+      }
+      if (obj.paint && typeof obj.paint === 'object') {
+        for (const id of Object.keys(CONFIG.ROBOTS)) {
+          const c = obj.paint[id];
+          if (typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)) this.data.paint[id] = c;
+        }
+      }
+      if (typeof obj.sound === 'boolean') this.data.sound = obj.sound;
     } catch (_) { /* private mode or bad JSON: start fresh */ }
   },
   save() {
-    try {
-      localStorage.setItem(CONFIG.SAVE.key, JSON.stringify({ version: CONFIG.SAVE.version, cameraMode: this.data.cameraMode, menu: this.data.menu }));
-    } catch (_) { /* storage may be blocked */ }
+    try { localStorage.setItem(CONFIG.SAVE.key, JSON.stringify(this.data)); } catch (_) { /* storage may be blocked */ }
   }
 };
 
@@ -4019,6 +4673,9 @@ function boot() {
   bindUI();
   SAVE.load();
   state.menu = normalizeMenu(SAVE.data.menu);
+  state.difficulty = SAVE.data.difficulty;
+  applySound();
+  setTab('fight');
   setCameraMode(SAVE.data.cameraMode, { snap: true, silent: true });
   startMatch(state.menu, true);
 
@@ -4031,6 +4688,7 @@ function boot() {
     fighters, AI, tryAttack, startMatch, openMenu, startFromMenu, showResult, respawnFighter, updateHUD,
     resetRobot: () => startMatch(state.setup),
     setCameraMode, cycleCamera, setPaused, togglePause, stepPhysics, FX, SAVE, AUDIO,
+    setTab, refreshMenu, buyUpgrade, paintRobot, tunedDef, upLevels, difficulty,
     get robot() { return robot; }
   };
 
@@ -4052,7 +4710,6 @@ try {
   }
   throw err;
 }
-
 </script>
 </body>
 </html>
