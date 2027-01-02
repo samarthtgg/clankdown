@@ -1,0 +1,255 @@
+  const lugs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.03, 0.03, 0.31, 6), M.bolt, 8);
+  let li = 0;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      DUMMY.position.set(0, Math.cos(a) * 0.125, Math.sin(a) * 0.125);
+      DUMMY.rotation.set(0, 0, Math.PI / 2);
+      DUMMY.scale.set(side < 0 ? 1 : 1, 1, 1);
+      DUMMY.updateMatrix();
+      lugs.setMatrixAt(li++, DUMMY.matrix);
+    }
+  }
+  lugs.frustumCulled = false;
+  spin.add(lugs);
+  return spin;
+}
+
+function buildRobot() {
+  const R = CONFIG.ROBOT;
+  const M = {
+    navy: new THREE.MeshStandardMaterial({ color: 0x162a44, roughness: 0.42, metalness: 0.72 }),
+    coral: new THREE.MeshStandardMaterial({ color: 0xff6b5e, roughness: 0.36, metalness: 0.42 }),
+    coralDark: new THREE.MeshStandardMaterial({ color: 0xbf443a, roughness: 0.46, metalness: 0.5 }),
+    offwhite: new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.46, metalness: 0.32 }),
+    steel: new THREE.MeshStandardMaterial({ color: 0xb9c4d2, roughness: 0.28, metalness: 0.92 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x0c1625, roughness: 0.5, metalness: 0.65 }),
+    drum: new THREE.MeshStandardMaterial({ color: 0x63758b, roughness: 0.24, metalness: 0.95 }),
+    tire: new THREE.MeshStandardMaterial({ color: 0x0a0d13, roughness: 0.93, metalness: 0.05 }),
+    tread: new THREE.MeshStandardMaterial({ color: 0x1b2029, roughness: 0.86, metalness: 0.08 }),
+    rim: new THREE.MeshStandardMaterial({ color: 0xc6d0dc, roughness: 0.3, metalness: 0.9 }),
+    bolt: new THREE.MeshStandardMaterial({ color: 0x8d9aab, roughness: 0.34, metalness: 0.9 }),
+    cyanGlow: new THREE.MeshStandardMaterial({ color: 0x0e3b42, emissive: 0x3ed6e0, emissiveIntensity: 2.4, roughness: 0.3, metalness: 0.2 }),
+    tail: new THREE.MeshStandardMaterial({ color: 0x3a0d0b, emissive: 0xff5a4f, emissiveIntensity: 2.2, roughness: 0.35 }),
+    lampBasic: new THREE.MeshBasicMaterial({ color: 0x9ff3f8 })
+  };
+
+  robotRoot = new THREE.Group();
+  robotRoot.position.set(robot.x, 0, robot.z);
+  robotRoot.rotation.y = robot.yaw;
+  robotLean = new THREE.Group();
+  robotLean.position.y = 0.55; // lean around the centre of mass
+  const model = new THREE.Group();
+  model.position.y = -0.55;
+  robotLean.add(model);
+  robotRoot.add(robotLean);
+  scene.add(robotRoot);
+
+  // --- chassis plates ------------------------------------------------
+  const chassis = makeBeveledPlate(1.56, 1.9, 0.38, 0.07, M.navy);
+  chassis.position.set(0, 0.62, 0);
+  model.add(chassis);
+
+  for (const s of [-1, 1]) {
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.24, 1.5), M.coral);
+    skirt.position.set(s * 0.795, 0.63, 0.03);
+    skirt.castShadow = true;
+    model.add(skirt);
+
+    // off-white stripe along each skirt
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.055, 1.2), M.offwhite);
+    stripe.position.set(s * 0.842, 0.72, 0.03);
+    model.add(stripe);
+  }
+
+  const topArmor = makeBeveledPlate(1.34, 1.56, 0.16, 0.05, M.coral);
+  topArmor.position.set(0, 0.9, 0.08);
+  model.add(topArmor);
+
+  const rearDeck = makeBeveledPlate(1.12, 0.34, 0.11, 0.035, M.navy);
+  rearDeck.position.set(0, 0.865, 0.88);
+  model.add(rearDeck);
+
+  // --- rear spoiler, twin stacks, tail light -------------------------
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.055, 0.28), M.offwhite);
+  wing.position.set(0, 1.075, 0.9); wing.castShadow = true; model.add(wing);
+  for (const s of [-1, 1]) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.24, 0.25), M.coralDark);
+    fin.position.set(s * 0.56, 1.0, 0.9); fin.castShadow = true; model.add(fin);
+    const finTip = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.05, 0.27), M.offwhite);
+    finTip.position.set(s * 0.56, 1.115, 0.9); model.add(finTip);
+
+    const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.3, 10), M.dark);
+    stack.rotation.x = Math.PI / 2; stack.position.set(s * 0.4, 0.77, 0.94); stack.castShadow = true; model.add(stack);
+    const stackTip = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.055, 10), M.steel);
+    stackTip.rotation.x = Math.PI / 2; stackTip.position.set(s * 0.4, 0.77, 1.095); model.add(stackTip);
+    const ember = new THREE.Mesh(new THREE.CircleGeometry(0.045, 12), M.lampBasic);
+    ember.position.set(s * 0.4, 0.77, 1.124); model.add(ember);
+  }
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.055, 0.035), M.tail);
+  tail.position.set(0, 0.705, 0.962); model.add(tail);
+
+  // --- antenna --------------------------------------------------------
+  const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.64, 6), M.steel);
+  antenna.position.set(-0.56, 1.3, 0.72); antenna.castShadow = true; model.add(antenna);
+  const antennaTip = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), M.cyanGlow);
+  antennaTip.position.set(-0.56, 1.63, 0.72); model.add(antennaTip);
+
+  // --- drum spinner at the nose --------------------------------------
+  drumSpin = new THREE.Group();
+  drumSpin.position.set(0, 0.64, -0.98);
+  model.add(drumSpin);
+
+  const drumBody = new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.305, 1.42, 22), M.drum);
+  drumBody.rotation.z = Math.PI / 2; drumBody.castShadow = true; drumSpin.add(drumBody);
+
+  for (const s of [-1, 1]) {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.335, 0.335, 0.075, 22), M.coral);
+    cap.rotation.z = Math.PI / 2; cap.position.x = s * 0.735; cap.castShadow = true; drumSpin.add(cap);
+    const capHub = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.1, 12), M.steel);
+    capHub.rotation.z = Math.PI / 2; capHub.position.x = s * 0.78; drumSpin.add(capHub);
+  }
+
+  const toothCount = 10;
+  const teeth = new THREE.InstancedMesh(new THREE.BoxGeometry(1.28, 0.075, 0.085), M.steel, toothCount);
+  for (let i = 0; i < toothCount; i++) {
+    const a = (i / toothCount) * Math.PI * 2;
+    DUMMY.position.set(0, Math.cos(a) * 0.322, Math.sin(a) * 0.322);
+    DUMMY.rotation.set(a, 0, 0);
+    DUMMY.scale.set(1, 1, 1);
+    DUMMY.updateMatrix();
+    teeth.setMatrixAt(i, DUMMY.matrix);
+  }
+  teeth.castShadow = true; teeth.frustumCulled = false; drumSpin.add(teeth);
+
+  // --- wheels, steering pivots and fenders ----------------------------
+  for (const s of [-1, 1]) {
+    const rearSpin = makeWheel(M);
+    rearSpin.position.set(s * 0.86, 0.35, 0.62);
+    model.add(rearSpin);
+    wheelSpins.push(rearSpin);
+
+    const pivot = new THREE.Group();
+    pivot.position.set(s * 0.86, 0.35, -0.62);
+    const frontSpin = makeWheel(M);
+    pivot.add(frontSpin);
+    model.add(pivot);
+    frontPivots.push(pivot);
+    wheelSpins.push(frontSpin);
+
+    for (const z of [-0.62, 0.62]) {
+      const fender = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.07, 0.8), M.navy);
+      fender.position.set(s * 0.88, 0.775, z);
+      fender.castShadow = true;
+      model.add(fender);
+      const fenderLip = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.028, 0.82), M.coralDark);
+      fenderLip.position.set(s * 0.885, 0.805, z);
+      model.add(fenderLip);
+    }
+  }
+
+  // --- suspension struts and pistons ---------------------------------
+  for (const s of [-1, 1]) {
+    makeStrut(model, [s * 0.52, 0.74, 0.4], [s * 0.83, 0.44, 0.62], 0.038, M.steel);
+    makeStrut(model, [s * 0.52, 0.74, -0.4], [s * 0.83, 0.44, -0.6], 0.038, M.steel);
+    makeStrut(model, [s * 0.6, 0.78, 0.18], [s * 0.84, 0.56, 0.5], 0.052, M.coralDark);
+    makeStrut(model, [s * 0.6, 0.78, -0.18], [s * 0.84, 0.56, -0.48], 0.052, M.coralDark);
+  }
+
+  // --- headlight pods and glow ---------------------------------------
+  const glowTex = makeGlowTexture();
+  for (const s of [-1, 1]) {
+    const pod = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.09), M.dark);
+    pod.position.set(s * 0.43, 0.875, -0.735); pod.castShadow = true; model.add(pod);
+    const lens = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.056, 0.03), M.cyanGlow);
+    lens.position.set(s * 0.43, 0.875, -0.785); model.add(lens);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x8beaf1, transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false }));
+    glow.position.set(s * 0.43, 0.875, -0.83);
+    glow.scale.set(0.62, 0.62, 1);
+    model.add(glow);
+  }
+
+  // --- bolts: top plate + side skirts in one instanced mesh -----------
+  const boltGeo = new THREE.CylinderGeometry(0.034, 0.034, 0.03, 6);
+  const boltPositions = [];
+  for (const s of [-1, 1]) {
+    for (const z of [-0.56, 0.02, 0.6]) boltPositions.push({ x: s * 0.56, y: 0.982, z, rx: 0, rz: 0 });
+    for (const z of [-0.56, -0.18, 0.2, 0.56]) boltPositions.push({ x: s * 0.845, y: 0.63, z, rx: 0, rz: Math.PI / 2 });
+  }
+  const bolts = new THREE.InstancedMesh(boltGeo, M.bolt, boltPositions.length);
+  boltPositions.forEach((b, i) => {
+    DUMMY.position.set(b.x, b.y, b.z);
+    DUMMY.rotation.set(b.rx, 0, b.rz);
+    DUMMY.scale.set(1, 1, 1);
+    DUMMY.updateMatrix();
+    bolts.setMatrixAt(i, DUMMY.matrix);
+  });
+  bolts.frustumCulled = false;
+  model.add(bolts);
+
+  // --- decals ---------------------------------------------------------
+  const topDecalTex = makeDecalTexture('top');
+  const topDecalMat = new THREE.MeshStandardMaterial({
+    map: topDecalTex, transparent: true, roughness: 0.6, metalness: 0.12,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false
+  });
+  const topDecal = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 1.32), topDecalMat);
+  topDecal.rotation.x = -Math.PI / 2;
+  topDecal.position.set(0, 0.983, 0.08);
+  topDecal.renderOrder = 3;
+  model.add(topDecal);
+
+  const sideTex = makeDecalTexture('side');
+  for (const s of [-1, 1]) {
+    const sideMat = new THREE.MeshStandardMaterial({
+      map: sideTex, transparent: true, roughness: 0.55, metalness: 0.15,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false
+    });
+    const sideDecal = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 0.225), sideMat);
+    sideDecal.position.set(s * 0.834, 0.665, 0.05);
+    sideDecal.rotation.y = s * Math.PI / 2;
+    sideDecal.renderOrder = 3;
+    model.add(sideDecal);
+  }
+
+  // --- physical scratches (thin pale strips on the paint) -------------
+  const scratchMat = new THREE.MeshBasicMaterial({ color: 0xffe9e3, transparent: true, opacity: 0.42, depthWrite: false });
+  const scratchDefs = [
+    [-0.5, 0.985, -0.42, 0.2, 0.24], [0.52, 0.985, 0.52, -0.35, 0.18], [0.25, 0.985, -0.6, 0.12, 0.26],
+    [-0.36, 0.845, -0.86, 0.2, 0.16], [0.62, 0.985, -0.25, -0.2, 0.2], [0.42, 0.744, 0.52, 0.05, 0.28]
+  ];
+  for (const d of scratchDefs) {
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(d[4], 0.014), scratchMat);
+    sc.rotation.x = -Math.PI / 2; sc.rotation.z = d[3];
+    sc.position.set(d[0], d[1], d[2]);
+    sc.renderOrder = 4;
+    model.add(sc);
+  }
+}
+
+function updateRobotVisual(dt, alpha) {
+  const R = CONFIG.ROBOT;
+  const x = lerp(robot.prevX, robot.x, alpha);
+  const y = lerp(robot.prevY, robot.y, alpha);
+  const z = lerp(robot.prevZ, robot.z, alpha);
+  const yaw = robot.prevYaw + wrapAngle(robot.yaw - robot.prevYaw) * alpha;
+  robotRoot.position.set(x, y, z);
+  robotRoot.rotation.y = yaw;
+
+  const speedNorm = clamp(Math.abs(robot.vF) / TOP_SPEED, 0, 1);
+  let rollT, pitchT;
+  if (state.fall.active) {
+    rollT = Math.sin(state.time * 7.5) * 0.16;
+    pitchT = Math.cos(state.time * 5.2) * 0.12;
+  } else {
+    rollT = clamp(-robot.yawVel * speedNorm * R.leanRoll + robot.vR * 0.013, -0.12, 0.12);
+    pitchT = clamp(robot.lastLongAcc * R.leanPitch, -0.09, 0.09);
+  }
+  robot.leanRoll += (rollT - robot.leanRoll) * damp(8, dt);
+  robot.leanPitch += (pitchT - robot.leanPitch) * damp(7, dt);
+  robotLean.rotation.z = robot.leanRoll;
+  robotLean.rotation.x = robot.leanPitch;
+
+  // Wheels roll with forward speed. Forward is -Z, so a positive forward
+  // speed spins them around -X.
+  const roll = (robot.vF / R.wheelRadius) * dt;
