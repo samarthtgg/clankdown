@@ -1,0 +1,266 @@
+  for (const w of wheelSpins) w.rotation.x -= roll;
+
+  const steerAngle = -robot.steer * R.maxSteerVisual;
+  for (const p of frontPivots) p.rotation.y += (steerAngle - p.rotation.y) * damp(12, dt);
+
+  if (drumSpin) drumSpin.rotation.x += dt * (R.drumIdleSpin + speedNorm * 4.5);
+}
+
+// ============================================================================
+// COMBAT — Phase 2 places weapons, damage and the battle HUD in this section.
+// Phase 1 is a drive test only, so no robot can take damage yet.
+// ============================================================================
+
+// ============================================================================
+// AI — Phase 3 places the computer opponent in this section.
+// Phase 1 has one robot and no opponent.
+// ============================================================================
+
+// ============================================================================
+// ARENAS — night shipyard build. Drydock arena, cranes, crowd, floodlights.
+// ============================================================================
+let renderer = null, scene = null, camera = null;
+let glowTex = null, waterTexture = null;
+const warningLights = [];
+const beaconLights = [];
+const crowdPeople = [];
+let crowdBody = null, crowdHead = null;
+const MAT = {};
+
+function setupRenderer() {
+  renderer = new THREE.WebGLRenderer({ canvas: dom.canvas, antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, CONFIG.VIEW.pixelRatioCap));
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CONFIG.VIEW.exposure;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(CONFIG.COLORS.ink);
+  scene.fog = new THREE.FogExp2(CONFIG.COLORS.fog, 0.0066);
+
+  camera = new THREE.PerspectiveCamera(CONFIG.CAMERA.chase.fov, window.innerWidth / window.innerHeight, CONFIG.VIEW.near, CONFIG.VIEW.far);
+  camera.position.set(0, 4.7, 13);
+  camera.lookAt(0, 1, 2);
+  window.addEventListener('resize', onResize);
+}
+
+function onResize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, CONFIG.VIEW.pixelRatioCap));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+
+function makeGlowTexture() {
+  if (glowTex) return glowTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.22, 'rgba(255,255,255,.78)');
+  g.addColorStop(0.5, 'rgba(255,255,255,.24)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  glowTex = t;
+  return t;
+}
+
+function glowSprite(color, scale, opacity) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: makeGlowTexture(), color, transparent: true, opacity,
+    blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+  }));
+  s.scale.set(scale, scale, 1);
+  return s;
+}
+
+/** Tiny procedural sky cube so metal and wet steel have something to reflect. */
+function buildEnvironmentMap() {
+  const faces = [];
+  const blobsByFace = [
+    [[44, 18, 22, 'rgba(223,234,255,.95)'], [10, 42, 16, 'rgba(255,107,94,.45)']],
+    [[42, 36, 18, 'rgba(62,214,224,.4)'], [14, 14, 14, 'rgba(223,234,255,.5)']],
+    [[22, 22, 26, 'rgba(62,214,224,.35)'], [46, 40, 20, 'rgba(223,234,255,.45)']],
+    [[32, 32, 20, 'rgba(7,16,32,.4)']],
+    [[40, 24, 22, 'rgba(223,234,255,.65)'], [12, 44, 18, 'rgba(62,214,224,.5)']],
+    [[22, 28, 18, 'rgba(255,138,110,.5)'], [46, 48, 16, 'rgba(62,214,224,.3)']]
+  ];
+  for (let i = 0; i < 6; i++) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 64);
+    if (i === 2) { g.addColorStop(0, '#3a669c'); g.addColorStop(0.5, '#173254'); g.addColorStop(1, '#081326'); }
+    else { g.addColorStop(0, '#11233d'); g.addColorStop(0.55, '#0a172b'); g.addColorStop(1, '#040912'); }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+    for (const b of blobsByFace[i]) {
+      const rg = ctx.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]);
+      rg.addColorStop(0, b[3]); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, 64, 64);
+    }
+    faces.push(c);
+  }
+  const tex = new THREE.CubeTexture(faces);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function buildMaterials() {
+  MAT.steelDark = new THREE.MeshStandardMaterial({ color: 0x14263c, roughness: 0.42, metalness: 0.78 });
+  MAT.frame = new THREE.MeshStandardMaterial({ color: 0x0c1727, roughness: 0.5, metalness: 0.68 });
+  MAT.railTop = new THREE.MeshStandardMaterial({ color: 0xff6b5e, roughness: 0.34, metalness: 0.52 });
+  MAT.railMid = new THREE.MeshStandardMaterial({ color: 0xc9d3de, roughness: 0.34, metalness: 0.86 });
+  MAT.post = new THREE.MeshStandardMaterial({ color: 0x2a405a, roughness: 0.45, metalness: 0.72 });
+  MAT.postCap = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.4, metalness: 0.35 });
+  MAT.yard = new THREE.MeshStandardMaterial({ color: 0x162130, roughness: 0.92, metalness: 0.06 });
+  MAT.woodDark = new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.86, metalness: 0.05 });
+  MAT.crateNavy = new THREE.MeshStandardMaterial({ color: 0x20384f, roughness: 0.55, metalness: 0.42 });
+  MAT.crateNavyDark = new THREE.MeshStandardMaterial({ color: 0x18293c, roughness: 0.58, metalness: 0.4 });
+  MAT.crateCoral = new THREE.MeshStandardMaterial({ color: 0xd9574c, roughness: 0.5, metalness: 0.34 });
+  MAT.crateCoralDark = new THREE.MeshStandardMaterial({ color: 0xa63d35, roughness: 0.55, metalness: 0.36 });
+  MAT.crateBand = new THREE.MeshStandardMaterial({ color: 0xff6b5e, roughness: 0.42, metalness: 0.35 });
+  MAT.crateBandLight = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.5, metalness: 0.25 });
+  MAT.crane = new THREE.MeshStandardMaterial({ color: 0x233c5a, roughness: 0.5, metalness: 0.66 });
+  MAT.craneAccent = new THREE.MeshStandardMaterial({ color: 0xb9473e, roughness: 0.46, metalness: 0.5 });
+  MAT.lampHot = new THREE.MeshStandardMaterial({ color: 0x2c2a24, emissive: 0xfff0d2, emissiveIntensity: 2.8, roughness: 0.4 });
+  MAT.lampHousing = new THREE.MeshStandardMaterial({ color: 0x1a2b40, roughness: 0.45, metalness: 0.7 });
+  MAT.buoyCyan = new THREE.MeshStandardMaterial({ color: 0x0d343a, emissive: 0x3ed6e0, emissiveIntensity: 2.4, roughness: 0.3 });
+  MAT.buoyCoral = new THREE.MeshStandardMaterial({ color: 0x3a1310, emissive: 0xff6b5e, emissiveIntensity: 2.4, roughness: 0.3 });
+}
+
+function buildSky() {
+  const skyTex = makeCanvasTexture(32, 512, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0.0, '#02060f');
+    g.addColorStop(0.28, '#06101f');
+    g.addColorStop(0.45, '#102544');
+    g.addColorStop(0.52, '#23466f');
+    g.addColorStop(0.56, '#12233e');
+    g.addColorStop(0.72, '#081426');
+    g.addColorStop(1.0, '#040a14');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  });
+  const sky = new THREE.Mesh(
+    new THREE.SphereGeometry(195, 32, 16),
+    new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false })
+  );
+  sky.frustumCulled = false;
+  scene.add(sky);
+
+  // Stars on the upper dome.
+  const count = 260;
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const az = Math.random() * Math.PI * 2;
+    const el = Math.asin(rand(0.12, 0.96));
+    const r = 178;
+    pos[i * 3] = Math.cos(el) * Math.cos(az) * r;
+    pos[i * 3 + 1] = Math.sin(el) * r;
+    pos[i * 3 + 2] = Math.cos(el) * Math.sin(az) * r;
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xcfe6ff, size: 1.25, sizeAttenuation: true, transparent: true, opacity: 0.72, depthWrite: false, fog: false }));
+  stars.frustumCulled = false;
+  scene.add(stars);
+
+  // Moon glow low in the north sky.
+  const moon = glowSprite(0xdfeaff, 32, 0.85);
+  moon.material.depthTest = true;
+  moon.position.set(-50, 42, -132);
+  scene.add(moon);
+  const moonCore = glowSprite(0xffffff, 8, 0.95);
+  moonCore.position.set(-50, 42, -131);
+  scene.add(moonCore);
+
+  scene.environment = buildEnvironmentMap();
+}
+
+function buildLights() {
+  scene.add(new THREE.HemisphereLight(0x7fa8e0, 0x081120, 0.95));
+
+  // One shadow-casting floodlight (the key light) from the south-east mast.
+  const key = new THREE.SpotLight(0xe8f1ff, 1800, 85, 0.8, 0.65, 2.0);
+  key.position.set(18, 16, 12);
+  key.target.position.set(0, 0, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(CONFIG.VIEW.shadowMapSize, CONFIG.VIEW.shadowMapSize);
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.035;
+  key.shadow.camera.near = 4;
+  key.shadow.camera.far = 70;
+  scene.add(key, key.target);
+
+  // Cyan rim from the north-west, and a warm coral wash from the south.
+  const rim = new THREE.SpotLight(0x3ed6e0, 1100, 75, 0.82, 0.72, 1.8);
+  rim.position.set(-16, 12, -13);
+  rim.target.position.set(0, 0, 3);
+  scene.add(rim, rim.target);
+
+  const warm = new THREE.SpotLight(0xff8a6e, 700, 65, 0.88, 0.82, 1.8);
+  warm.position.set(-5, 9, 16);
+  warm.target.position.set(0, 0, 3);
+  scene.add(warm, warm.target);
+
+  const fill = new THREE.DirectionalLight(0x3e6ea8, 0.65);
+  fill.position.set(-10, 14, 6);
+  fill.target.position.set(0, 0, 0);
+  scene.add(fill, fill.target);
+}
+
+function buildGround() {
+  // South yard and west yard touch the arena at ground level -0.15.
+  const south = new THREE.Mesh(new THREE.BoxGeometry(112, 0.8, 38), MAT.yard);
+  south.position.set(0, -0.55, 30.2);
+  south.receiveShadow = true;
+  scene.add(south);
+
+  const west = new THREE.Mesh(new THREE.BoxGeometry(34, 0.8, 22.5), MAT.yard);
+  west.position.set(-34, -0.55, 0);
+  west.receiveShadow = true;
+  scene.add(west);
+
+  // North pier across the water.
+  const pier = new THREE.Mesh(new THREE.BoxGeometry(124, 1.0, 18), MAT.yard);
+  pier.position.set(0, -0.6, -41);
+  scene.add(pier);
+
+  // A lighter apron stripe along the yard so the crowd area reads clearly.
+  const apronMat = new THREE.MeshStandardMaterial({ color: 0x1d2b3d, roughness: 0.88, metalness: 0.06 });
+  const apron = new THREE.Mesh(new THREE.BoxGeometry(40, 0.04, 9.4), apronMat);
+  apron.position.set(0, -0.148, 17.7);
+  scene.add(apron);
+}
+
+function drawWater(ctx, w, h) {
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, '#061223');
+  g.addColorStop(0.5, '#0b2038');
+  g.addColorStop(1, '#07162a');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 160; i++) {
+    const x = Math.random() * w, y = Math.random() * h;
+    const len = 12 + Math.random() * 80;
+    const rise = (Math.random() - 0.5) * 12;
+    const cyan = Math.random() < 0.72;
+    ctx.strokeStyle = cyan
+      ? 'rgba(62,214,224,' + (0.03 + Math.random() * 0.11).toFixed(2) + ')'
+      : 'rgba(244,241,234,' + (0.03 + Math.random() * 0.09).toFixed(2) + ')';
+    ctx.lineWidth = 0.8 + Math.random() * 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + len * 0.5, y + rise, x + len, y + rise * 0.2);
+    ctx.stroke();
+  }
+  // A few coral reflections from the warm dock lamps.
+  for (let i = 0; i < 18; i++) {
+    const x = Math.random() * w, y = Math.random() * h, len = 6 + Math.random() * 26;
