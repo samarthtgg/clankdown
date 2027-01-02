@@ -95,7 +95,8 @@ h1,h2,h3,.cond{font-family:var(--ui);font-weight:800;letter-spacing:.045em;text-
 .overlay-card h2{margin-top:12px;font-size:clamp(46px,8vw,66px);letter-spacing:.06em;color:var(--offwhite)}
 .overlay-card h2 span{color:var(--coral)}
 .overlay-copy{margin:9px auto 0;max-width:320px;font-size:14px;line-height:1.45;color:rgba(244,241,234,.7)}
-.overlay-buttons{display:grid;gap:9px;margin-top:20px}
+.overlay-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
+.span2{grid-column:1/-1}
 .btn{min-height:52px;padding:0 22px;border-radius:16px;font-family:var(--ui);font-weight:800;font-size:20px;letter-spacing:.12em;transition:transform .12s ease,filter .2s ease,border-color .2s ease}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:linear-gradient(140deg,#ff8479,var(--coral) 55%,#e85348);color:#1c0d0b;box-shadow:0 10px 26px rgba(255,107,94,.3),inset 0 1px 0 rgba(255,255,255,.32)}
@@ -128,6 +129,71 @@ h1,h2,h3,.cond{font-family:var(--ui);font-weight:800;letter-spacing:.045em;text-
 .rotate-overlay h2 span{color:var(--coral)}
 .rotate-overlay p{margin-top:8px;max-width:290px;font-size:15px;line-height:1.5;color:rgba(244,241,234,.7)}
 .rotate-overlay small{margin-top:18px;font-family:var(--ui);font-weight:600;font-size:11px;letter-spacing:.24em;color:rgba(62,214,224,.8)}
+
+/* ---------- combat HUD: attack button ---------- */
+.hud.off{opacity:0}
+.hud.off .attack-btn,.hud.off .pad,.hud.off .joy-zone,.hud.off .top-actions{pointer-events:none}
+.attack-btn{position:absolute;z-index:12;right:calc(162px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle at 36% 30%,#ff9b91,var(--coral) 56%,#cf4339 100%);border:2px solid rgba(244,241,234,.85);box-shadow:0 14px 30px rgba(0,0,0,.42),0 0 0 6px rgba(255,107,94,.14),inset 0 2px 0 rgba(255,255,255,.3);color:#1c0d0b;transition:transform .1s ease,box-shadow .2s ease,filter .2s ease,opacity .2s ease;overflow:hidden;opacity:.6;filter:saturate(.5)}
+.attack-btn svg{width:28px;height:28px;display:block}
+.attack-btn span{font-family:var(--ui);font-weight:800;font-size:15px;letter-spacing:.14em;line-height:1}
+.attack-btn::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(6,14,28,.76) calc(var(--cd,0) * 360deg),rgba(6,14,28,0) 0);pointer-events:none}
+.attack-btn.ready{opacity:1;filter:none}
+.attack-btn.ready:active{transform:scale(.92)}
+
+/* ---------- combat HUD: health bars ---------- */
+.battle-bar{position:absolute;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;width:min(40vw,420px);pointer-events:none}
+.hud.mode-cpu .battle-bar,.hud.mode-versus .battle-bar{display:flex}
+.fighter-chip{flex:1;min-width:0;padding:7px 11px 8px;border-radius:14px}
+.fighter-chip.p2{text-align:right}
+.fc-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;line-height:1}
+.fighter-chip.p2 .fc-top{flex-direction:row-reverse}
+.fc-top b{font-family:var(--ui);font-size:17px;font-weight:800;letter-spacing:.08em;color:var(--offwhite);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-top span{font-family:var(--ui);font-weight:700;font-size:14px;color:var(--cyan);font-variant-numeric:tabular-nums}
+.hp{height:9px;margin-top:6px;border-radius:99px;background:rgba(244,241,234,.13);overflow:hidden;border:1px solid rgba(244,241,234,.1)}
+.hp i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--offwhite));transition:width .18s ease}
+.fighter-chip.p2 .hp i{margin-left:auto;background:linear-gradient(90deg,var(--offwhite),var(--coral))}
+.vs-badge{font-family:var(--ui);font-weight:800;font-size:15px;letter-spacing:.1em;color:rgba(244,241,234,.7);flex:none}
+
+/* ---------- player 2 touch pad ---------- */
+.pad{display:none;position:absolute;z-index:12;right:calc(14px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,38px);gap:5px;pointer-events:auto}
+.hud.mode-versus.touch .pad{display:grid}
+.hud.mode-versus.touch .speed{display:none}
+.hud.mode-versus .attack-btn{right:calc(178px + env(safe-area-inset-right))}
+.pad button{border-radius:12px;background:rgba(14,26,51,.72);border:1px solid rgba(244,241,234,.3);color:var(--offwhite);display:grid;place-items:center;font-family:var(--ui);font-weight:800;font-size:15px;transition:transform .1s ease,background .2s ease}
+.pad button.on{background:rgba(62,214,224,.35);border-color:rgba(62,214,224,.75)}
+.pad .pad-atk{background:linear-gradient(140deg,#ff8479,var(--coral) 60%,#d84a40);color:#1c0d0b;border-color:rgba(244,241,234,.8);font-size:10px;letter-spacing:.04em}
+.pad .pad-atk:active{transform:scale(.92)}
+
+/* ---------- menu / robot select ---------- */
+.menu-card{width:min(780px,calc(100vw - 24px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:auto;padding:18px 22px 16px;border-radius:26px;text-align:center;transform:translateY(10px) scale(.985);transition:transform .2s ease}
+.overlay.open .menu-card{transform:none}
+.menu-card h2{margin-top:7px;font-size:clamp(28px,4.4vw,42px);letter-spacing:.06em}
+.menu-card h2 span{color:var(--coral)}
+.mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.mode-btn{padding:8px 8px 9px;border-radius:14px;background:rgba(244,241,234,.05);border:1px solid rgba(244,241,234,.16);text-align:center;transition:border-color .2s ease,background .2s ease,transform .12s ease}
+.mode-btn:hover{border-color:rgba(62,214,224,.5)}
+.mode-btn:active{transform:scale(.98)}
+.mode-btn b{display:block;font-family:var(--ui);font-weight:800;font-size:19px;letter-spacing:.1em;color:var(--offwhite)}
+.mode-btn small{display:block;margin-top:3px;font-size:11px;line-height:1.3;color:rgba(244,241,234,.62)}
+.mode-btn.sel{border-color:var(--coral);background:rgba(255,107,94,.15);box-shadow:inset 0 0 0 1px rgba(255,107,94,.4)}
+.pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.pick-col{min-width:0;transition:opacity .2s ease}
+.pick-col.dim{opacity:.32;pointer-events:none}
+.pick-col h3{font-size:13px;letter-spacing:.2em;color:rgba(244,241,234,.62);text-align:left;margin-bottom:6px}
+.pick-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pick-card{position:relative;padding:11px 7px 8px;border-radius:13px;background:rgba(244,241,234,.05);border:1px solid rgba(244,241,234,.15);text-align:left;overflow:hidden;transition:border-color .2s ease,background .2s ease,transform .12s ease}
+.pick-card::before{content:"";position:absolute;left:9px;right:9px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--accent,#FF6B5E);opacity:.45}
+.pick-card:hover{border-color:rgba(62,214,224,.45)}
+.pick-card:active{transform:scale(.98)}
+.pick-card.sel{border-color:var(--accent,#FF6B5E);background:rgba(244,241,234,.1);box-shadow:inset 0 0 0 1px var(--accent,#FF6B5E)}
+.pick-card.sel::before{opacity:1}
+.pc-name{display:block;font-family:var(--ui);font-weight:800;font-size:19px;letter-spacing:.07em;color:var(--offwhite);line-height:1}
+.pc-cls{display:block;margin-top:3px;font-family:var(--ui);font-weight:600;font-size:10px;letter-spacing:.14em;color:var(--accent,#FF6B5E);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-stats{display:flex;gap:6px;margin-top:6px;font-family:var(--ui);font-weight:600;font-size:10px;letter-spacing:.06em;color:rgba(244,241,234,.62);white-space:nowrap}
+.pc-stats b{color:var(--offwhite);font-weight:800}
+.menu-foot{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
+.menu-foot .btn{min-height:46px;font-size:18px;padding:0 36px}
+.menu-foot small{font-family:var(--ui);font-weight:600;font-size:11px;letter-spacing:.14em;color:rgba(244,241,234,.5);text-align:left;max-width:300px}
 
 /* ---------- responsive ---------- */
 @media (orientation:portrait){.rotate-overlay{display:flex}}
@@ -162,6 +228,32 @@ h1,h2,h3,.cond{font-family:var(--ui);font-weight:800;letter-spacing:.045em;text-
   .loading-sub{font-size:11px;margin-top:5px}
   .loading-bar{margin-top:16px}
   .loading-msg{margin-top:9px;font-size:11px}
+  .attack-btn{width:80px;height:80px;right:calc(128px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
+  .attack-btn svg{width:24px;height:24px}
+  .attack-btn span{font-size:12px}
+  .hud.mode-versus .attack-btn{right:calc(142px + env(safe-area-inset-right))}
+  .battle-bar{top:calc(8px + env(safe-area-inset-top));width:min(42vw,340px);gap:7px}
+  .fighter-chip{padding:5px 8px 6px;border-radius:11px}
+  .fc-top b{font-size:14px}
+  .fc-top span{font-size:12px}
+  .hp{height:7px;margin-top:4px}
+  .pad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:4px}
+  .menu-card{padding:13px 16px 12px;border-radius:20px}
+  .menu-card h2{font-size:26px;margin-top:4px}
+  .mode-row{margin-top:8px;gap:6px}
+  .mode-btn{padding:6px 6px 7px}
+  .mode-btn b{font-size:15px}
+  .mode-btn small{font-size:9.5px;margin-top:2px}
+  .pick-grid{margin-top:8px;gap:10px}
+  .pick-col h3{font-size:11px;margin-bottom:4px}
+  .pick-row{gap:5px}
+  .pick-card{padding:8px 5px 6px}
+  .pc-name{font-size:16px}
+  .pc-cls{font-size:8.5px}
+  .pc-stats{margin-top:4px;font-size:9px;gap:4px}
+  .menu-foot{margin-top:8px}
+  .menu-foot .btn{min-height:40px;font-size:16px;padding:0 26px}
+  .menu-foot small{font-size:9.5px}
 }
 @media (max-width:700px) and (orientation:landscape){
   .brand p{display:none}
@@ -185,7 +277,7 @@ h1,h2,h3,.cond{font-family:var(--ui);font-weight:800;letter-spacing:.045em;text-
         </span>
         <div class="brand-copy">
           <h1>BOLT<span>BRAWL</span></h1>
-          <p>GYRO · 110 KG · DRYDOCK</p>
+          <p id="brandSub">GYRO · 110 KG · DRYDOCK</p>
         </div>
       </div>
       <div class="top-actions">
@@ -199,13 +291,37 @@ h1,h2,h3,.cond{font-family:var(--ui);font-weight:800;letter-spacing:.045em;text-
       </div>
     </div>
 
+    <div id="battleBar" class="battle-bar" aria-label="Robot health">
+      <div class="fighter-chip glass p1" id="chipP1">
+        <div class="fc-top"><b id="p1Name">GYRO</b><span id="p1HpNum">100</span></div>
+        <div class="hp"><i id="p1Hp"></i></div>
+      </div>
+      <span class="vs-badge">VS</span>
+      <div class="fighter-chip glass p2" id="chipP2">
+        <div class="fc-top"><b id="p2Name">LANCER</b><span id="p2HpNum">100</span></div>
+        <div class="hp"><i id="p2Hp"></i></div>
+      </div>
+    </div>
+
     <div class="speed glass" aria-label="Speed">
       <div class="speed-top"><span id="speedVal">0</span><span class="speed-unit">KM/H</span></div>
       <div class="speed-bar"><i id="speedFill"></i></div>
-      <div class="speed-foot"><span>GYRO DRIVE</span><span id="driveMode">IDLE</span></div>
+      <div class="speed-foot"><span id="speedLabel">GYRO DRIVE</span><span id="driveMode">IDLE</span></div>
     </div>
 
-    <div id="hint" class="hint">W A S D DRIVE · C VIEW · ESC PAUSE</div>
+    <button id="attackBtn" class="attack-btn" type="button" aria-label="Attack">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.4 1.8 4.2 13.4h5.6l-1 8.8 9.4-12.4h-5.6z"/></svg>
+      <span id="attackLabel">SPIN</span>
+    </button>
+    <div id="pad" class="pad" aria-label="Player 2 controls">
+      <button type="button" data-dir="up" style="grid-area:1/2" aria-label="Player 2 up">▲</button>
+      <button type="button" data-dir="left" style="grid-area:2/1" aria-label="Player 2 left">◀</button>
+      <button type="button" id="padAtk" class="pad-atk" style="grid-area:2/2" aria-label="Player 2 attack">ATK</button>
+      <button type="button" data-dir="right" style="grid-area:2/3" aria-label="Player 2 right">▶</button>
+      <button type="button" data-dir="down" style="grid-area:3/2" aria-label="Player 2 down">▼</button>
+    </div>
+
+    <div id="hint" class="hint">W A S D DRIVE · SPACE ATTACK · C VIEW · ESC PAUSE</div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <div id="joyZone" class="joy-zone" aria-hidden="true"></div>
     <div id="joyBase" class="joy-base" aria-hidden="true">
@@ -216,13 +332,42 @@ h1,h2,h3,.cond{font-family:var(--ui);font-weight:800;letter-spacing:.045em;text-
 
   <div id="pauseOverlay" class="overlay" aria-hidden="true">
     <div class="overlay-card glass" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
-      <span class="eyebrow">DRIVE TEST · PHASE 1</span>
+      <span id="pauseEyebrow" class="eyebrow">MATCH PAUSED</span>
       <h2 id="pauseTitle">PAU<span>SED</span></h2>
-      <p class="overlay-copy">Gyro is holding position on the drydock. Resume the drive test when you are ready.</p>
+      <p id="pauseCopy" class="overlay-copy">Boltbrawl is on hold. Pick up the fight when you are ready.</p>
       <div class="overlay-buttons">
-        <button id="resumeBtn" class="btn primary" type="button">RESUME</button>
-        <button id="restartBtn" class="btn ghost" type="button">RESTART ROBOT</button>
+        <button id="resumeBtn" class="btn primary span2" type="button">RESUME</button>
+        <button id="restartBtn" class="btn ghost" type="button">RESTART</button>
+        <button id="pauseMenuBtn" class="btn ghost" type="button">CHANGE ROBOTS</button>
         <button id="pauseCamBtn" class="btn ghost" type="button">CHANGE VIEW</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="menuOverlay" class="overlay" aria-hidden="true">
+    <div class="menu-card glass" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+      <span class="eyebrow">NIGHT SHIPYARD · ROBOT COMBAT</span>
+      <h2 id="menuTitle">PICK YOUR <span>FIGHT</span></h2>
+      <div id="modeRow" class="mode-row"></div>
+      <div class="pick-grid">
+        <div class="pick-col" id="colP1"><h3 id="titleP1">YOUR ROBOT</h3><div id="pickP1" class="pick-row"></div></div>
+        <div class="pick-col" id="colP2"><h3 id="titleP2">RIVAL</h3><div id="pickP2" class="pick-row"></div></div>
+      </div>
+      <div class="menu-foot">
+        <button id="menuStart" class="btn primary" type="button">START</button>
+        <small id="menuNote">PICK A MODE AND A ROBOT</small>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultOverlay" class="overlay" aria-hidden="true">
+    <div class="overlay-card glass" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <span class="eyebrow">ROUND OVER</span>
+      <h2 id="resultTitle">YOU <span>WIN</span></h2>
+      <p id="resultCopy" class="overlay-copy"></p>
+      <div class="overlay-buttons">
+        <button id="rematchBtn" class="btn primary span2" type="button">REMATCH</button>
+        <button id="changeBtn" class="btn ghost span2" type="button">CHANGE ROBOTS</button>
       </div>
     </div>
   </div>
@@ -233,7 +378,7 @@ h1,h2,h3,.cond{font-family:var(--ui);font-weight:800;letter-spacing:.045em;text-
         <svg viewBox="0 0 64 64" fill="none"><path d="M36 5 15 36h13l-3 23 23-32H34z" fill="#FF6B5E"/></svg>
       </div>
       <h2>BOLT<span>BRAWL</span></h2>
-      <p class="loading-sub">NIGHT SHIPYARD · DRIVE TEST</p>
+      <p class="loading-sub">NIGHT SHIPYARD · ROBOT COMBAT</p>
       <div class="loading-bar"><i></i></div>
       <p id="loaderMsg" class="loading-msg">Waking the drydock floodlights…</p>
     </div>
@@ -295,37 +440,48 @@ const CONFIG = {
     impactThreshold: 0.85,
     impactCooldown: 0.14
   },
-  ROBOT: {
-    id: 'gyro',
-    name: 'GYRO',
-    mass: 110,
-    speedKmh: 14,
-    reverseKmh: 6.5,
-    halfW: 1.0,
-    halfL: 1.34,
-    accel: 5.4,
-    reverseAccel: 3.6,
-    brake: 9.5,
-    rollingResist: 1.25,
-    drag: 0.075,
-    turnRate: 1.68,
-    pivotTurnRate: 0.58,
-    turnAccel: 9.5,
-    lateralGrip: 8.0,
-    maxLateralAccel: 6.0,
-    throttleResponse: 7.5,
-    steerResponse: 10.0,
-    wheelRadius: 0.35,
-    wheelBase: 0.62,
-    trackHalf: 0.86,
-    maxSteerVisual: 0.46,
-    leanRoll: 0.062,
-    leanPitch: 0.011,
-    drumIdleSpin: 2.2,
-    skidSlip: 0.52,
-    skidInterval: 0.034,
-    spraySpeed: 0.9,
-    rearWheelZ: 0.62
+  ROBOTS: {
+    gyro: {
+      id: 'gyro', name: 'GYRO', number: '07', cls: 'DRUM SPINNER', accent: '#FF6B5E',
+      hp: 100, mass: 110, speedKmh: 14, reverseKmh: 6.5,
+      halfW: 1.0, halfL: 1.34, accel: 5.4, reverseAccel: 3.6, brake: 9.5,
+      rollingResist: 1.25, drag: 0.075, turnRate: 1.68, pivotTurnRate: 0.58, turnAccel: 9.5,
+      lateralGrip: 8.0, maxLateralAccel: 6.0, throttleResponse: 7.5, steerResponse: 10.0,
+      wheelRadius: 0.35, wheelScale: 1, maxSteerVisual: 0.46, leanRoll: 0.062, leanPitch: 0.011,
+      drumIdleSpin: 2.2, skidSlip: 0.52, skidInterval: 0.034, spraySpeed: 0.9, rearWheelZ: 0.62,
+      weapon: { type: 'drum', label: 'SPIN', damage: 16, reach: 2.45, arc: 0.72, cooldown: 1.15, windup: 0.06, active: 0.5, recover: 0.42, lunge: 2.4, knock: 4.6, shake: 0.28 }
+    },
+    lancer: {
+      id: 'lancer', name: 'LANCER', number: '11', cls: 'RAM LANCER', accent: '#3ED6E0',
+      hp: 85, mass: 96, speedKmh: 17, reverseKmh: 7,
+      halfW: 0.95, halfL: 1.4, accel: 6.6, reverseAccel: 4.2, brake: 10.5,
+      rollingResist: 1.15, drag: 0.065, turnRate: 1.95, pivotTurnRate: 0.7, turnAccel: 11,
+      lateralGrip: 8.5, maxLateralAccel: 6.6, throttleResponse: 8.5, steerResponse: 11,
+      wheelRadius: 0.3, wheelScale: 0.9, maxSteerVisual: 0.42, leanRoll: 0.07, leanPitch: 0.013,
+      drumIdleSpin: 0, skidSlip: 0.55, skidInterval: 0.034, spraySpeed: 0.9, rearWheelZ: 0.72,
+      weapon: { type: 'lance', label: 'DASH', damage: 13, reach: 2.95, arc: 0.42, cooldown: 1.4, windup: 0.1, active: 0.3, recover: 0.36, lunge: 7.2, knock: 6.2, shake: 0.3 }
+    },
+    bulwark: {
+      id: 'bulwark', name: 'BULWARK', number: '03', cls: 'HAMMER TANK', accent: '#FFB84A',
+      hp: 140, mass: 120, speedKmh: 11, reverseKmh: 5.5,
+      halfW: 1.08, halfL: 1.4, accel: 4.2, reverseAccel: 3.0, brake: 8.0,
+      rollingResist: 1.4, drag: 0.08, turnRate: 1.35, pivotTurnRate: 0.48, turnAccel: 7.5,
+      lateralGrip: 8.0, maxLateralAccel: 5.6, throttleResponse: 6.0, steerResponse: 8.0,
+      wheelRadius: 0.37, wheelScale: 1.14, maxSteerVisual: 0.36, leanRoll: 0.05, leanPitch: 0.009,
+      drumIdleSpin: 0, skidSlip: 0.55, skidInterval: 0.04, spraySpeed: 0.9, rearWheelZ: 0.74,
+      weapon: { type: 'hammer', label: 'SLAM', damage: 24, reach: 2.7, arc: 0.85, cooldown: 2.1, windup: 0.42, active: 0.2, recover: 0.55, lunge: 1.2, knock: 7.4, shake: 0.42 }
+    }
+  },
+  MODES: {
+    drive: { label: 'DRIVE TEST', sub: 'Practice driving. No damage.', battle: false },
+    cpu: { label: '1v1 VS CPU', sub: 'Battle the computer rival.', battle: true },
+    versus: { label: '1v1 2 PLAYERS', sub: 'P1 WASD + F · P2 ARROWS + ENTER', battle: true }
+  },
+  AI: {
+    turnGain: 2.6, attackDelay: 0.16, edgeLook: 2.4, crateLook: 0.9, steerWobble: 0.07
+  },
+  COMBAT: {
+    knockScaleMin: 0.75, knockScaleMax: 1.3, selfKnock: 0.25, spinKnock: 0.9, roundDelay: 0.85
   },
   ARENA: {
     halfW: 17,
@@ -351,6 +507,7 @@ const CONFIG = {
     chase: { fov: 56, distance: 7.3, height: 4.45, lookAhead: 2.05, lookHeight: 0.95, yawLag: 4.8, posLag: 7.5 },
     high: { fov: 50, offset: [0, 17.5, 11.5], lookHeight: 0.2, posLag: 4.5 },
     side: { fov: 46, offset: [14.5, 5.4, 0.6], lookHeight: 0.8, posLag: 5.0 },
+    versus: { height: 15.5, back: 9.5, zoom: 0.42, lookHeight: 0.3 },
     shotLag: 5.0,
     shakeDecay: 7.5,
     shakePosition: 0.12,
@@ -391,17 +548,19 @@ const CONFIG = {
     crowdGain: 0.016,
     impactGain: 0.32,
     splashGain: 0.34,
-    clickGain: 0.06
+    clickGain: 0.06,
+    attackGain: 0.2,
+    hitGain: 0.42
   },
   UI: {
     loadingHoldMs: 350,
     loadingFadeMs: 220,
     toastMs: 1900,
-    speedKmhMax: 14
+    speedKmhMax: 18
   },
   SAVE: {
     key: 'boltbrawl_save',
-    version: 1
+    version: 2
   }
 };
 
@@ -417,14 +576,24 @@ const dampAngle = (cur, target, rate, dt) => cur + wrapAngle(target - cur) * dam
 const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const dist2D = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+const isTouch = isCoarse || (navigator.maxTouchPoints || 0) > 0;
 
 const $ = (id) => document.getElementById(id);
 const dom = {
   app: $('app'), canvas: $('game'), hud: $('hud'), speedVal: $('speedVal'), speedFill: $('speedFill'),
-  driveMode: $('driveMode'), hint: $('hint'), toast: $('toast'), joyZone: $('joyZone'), joyBase: $('joyBase'),
+  driveMode: $('driveMode'), speedLabel: $('speedLabel'), hint: $('hint'), toast: $('toast'), joyZone: $('joyZone'), joyBase: $('joyBase'),
   joyKnob: $('joyKnob'), cameraBtn: $('cameraBtn'), cameraLabel: $('cameraLabel'), pauseBtn: $('pauseBtn'),
   pauseOverlay: $('pauseOverlay'), resumeBtn: $('resumeBtn'), restartBtn: $('restartBtn'), pauseCamBtn: $('pauseCamBtn'),
-  loading: $('loading'), loaderMsg: $('loaderMsg')
+  pauseMenuBtn: $('pauseMenuBtn'), pauseEyebrow: $('pauseEyebrow'), pauseCopy: $('pauseCopy'),
+  loading: $('loading'), loaderMsg: $('loaderMsg'), brandSub: $('brandSub'),
+  attackBtn: $('attackBtn'), attackLabel: $('attackLabel'), pad: $('pad'), padAtk: $('padAtk'),
+  battleBar: $('battleBar'), chipP1: $('chipP1'), chipP2: $('chipP2'),
+  p1Name: $('p1Name'), p2Name: $('p2Name'), p1Hp: $('p1Hp'), p2Hp: $('p2Hp'), p1HpNum: $('p1HpNum'), p2HpNum: $('p2HpNum'),
+  menuOverlay: $('menuOverlay'), modeRow: $('modeRow'), colP1: $('colP1'), colP2: $('colP2'),
+  titleP1: $('titleP1'), titleP2: $('titleP2'), pickP1: $('pickP1'), pickP2: $('pickP2'),
+  menuStart: $('menuStart'), menuNote: $('menuNote'),
+  resultOverlay: $('resultOverlay'), resultTitle: $('resultTitle'), resultCopy: $('resultCopy'),
+  rematchBtn: $('rematchBtn'), changeBtn: $('changeBtn')
 };
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -434,52 +603,45 @@ const TMP_C = new THREE.Vector3();
 const DUMMY = new THREE.Object3D();
 
 const state = {
-  phase: 'loading',
+  phase: 'loading',          // 'loading' | 'menu' | 'drive'
+  mode: 'drive',             // 'drive' | 'cpu' | 'versus'
+  setup: { mode: 'drive', p1: 'gyro', p2: 'lancer' },
+  menu: { mode: 'drive', p1: 'gyro', p2: 'lancer' },
   paused: false,
+  roundOver: false,
+  roundTimer: 0,
+  roundWhy: '',
+  winnerIndex: -1,
+  resultShown: false,
   cameraMode: 'chase',
   time: 0,
   accumulator: 0,
   lastFrame: 0,
   frame: 0,
   toastTimer: 0,
-  fall: { active: false, splashed: false, timer: 0 },
   lastSpeedShown: -1,
-  lastModeShown: '',
-  lastDriveShown: ''
+  lastDriveShown: '',
+  lastCd: -1,
+  lastReady: false
 };
 
 const input = {
   keys: Object.create(null),
-  joy: { active: false, id: null, x: 0, y: 0, originX: 0, originY: 0 }
+  joy: { active: false, id: null, x: 0, y: 0, originX: 0, originY: 0 },
+  pad: { up: false, down: false, left: false, right: false }
 };
 
-const TOP_SPEED = CONFIG.ROBOT.speedKmh / 3.6;
-const REVERSE_SPEED = CONFIG.ROBOT.reverseKmh / 3.6;
-
 // ============================================================================
-// PHYSICS — own rigid-body solver for the robot box against static boxes.
-// X/Z is the arena plane, Y is up. Yaw turns around Y.
+// PHYSICS — own rigid-body solver. Robots are boxes in X/Z with yaw.
+// Walls and crates are static. Robots collide with each other and get spin
+// from off-centre hits. Y is up; yaw turns around Y.
 // ============================================================================
 const ARENA = {
   colliders: { walls: [], crates: [], all: [] }
 };
 
-const ROBOT_INERTIA = CONFIG.ROBOT.mass * (Math.pow(CONFIG.ROBOT.halfW * 2, 2) + Math.pow(CONFIG.ROBOT.halfL * 2, 2)) / 12;
-const ROBOT_BOUND_R = Math.hypot(CONFIG.ROBOT.halfW, CONFIG.ROBOT.halfL);
-
-const robot = {
-  x: CONFIG.ARENA.spawn.x, z: CONFIG.ARENA.spawn.z, y: 0,
-  prevX: CONFIG.ARENA.spawn.x, prevZ: CONFIG.ARENA.spawn.z, prevY: 0,
-  yaw: CONFIG.ARENA.spawn.yaw, prevYaw: CONFIG.ARENA.spawn.yaw,
-  vx: 0, vz: 0, vy: 0, yawVel: 0,
-  vF: 0, vR: 0,
-  throttle: 0, steer: 0,
-  leanRoll: 0, leanPitch: 0, lastLongAcc: 0,
-  mass: CONFIG.ROBOT.mass, invMass: 1 / CONFIG.ROBOT.mass,
-  inertia: ROBOT_INERTIA, invInertia: 1 / ROBOT_INERTIA,
-  wheelSpin: 0,
-  impactCooldown: 0, skidTimer: 0, sprayTimer: 0, speedSprayTimer: 0
-};
+const fighters = [];
+let robot = null;   // Player 1's fighter. Camera, HUD and drive FX follow it.
 
 function buildArenaColliders() {
   const A = CONFIG.ARENA;
@@ -500,24 +662,40 @@ function buildArenaColliders() {
   ARENA.colliders = { walls, crates, all: [...walls, ...crates] };
 }
 
-/**
- * Resolve the robot's oriented box against every static AABB.
- * Uses the separating-axis test, then applies a normal and friction impulse
- * at the contact point. That gives mass-based bounce and spin on off-centre hits.
- */
-function solveCollisions() {
-  const R = CONFIG.ROBOT;
+function makeFighter(defId, index, spawn, control) {
+  const D = CONFIG.ROBOTS[defId];
+  const inertia = D.mass * (Math.pow(D.halfW * 2, 2) + Math.pow(D.halfL * 2, 2)) / 12;
+  return {
+    def: D, index, control,
+    x: spawn.x, z: spawn.z, y: 0, prevX: spawn.x, prevZ: spawn.z, prevY: 0,
+    yaw: spawn.yaw, prevYaw: spawn.yaw,
+    vx: 0, vz: 0, vy: 0, yawVel: 0, vF: 0, vR: 0,
+    throttle: 0, steer: 0, leanRoll: 0, leanPitch: 0, lastLongAcc: 0,
+    mass: D.mass, invMass: 1 / D.mass, inertia, invInertia: 1 / inertia,
+    topSpeed: D.speedKmh / 3.6, reverseSpeed: D.reverseKmh / 3.6,
+    boundR: Math.hypot(D.halfW, D.halfL),
+    hp: D.hp, maxHp: D.hp, alive: true,
+    atk: { active: false, t: 0, cd: 0, hit: 0 },
+    fall: { active: false, splashed: false, timer: 0 },
+    impactCooldown: 0, skidTimer: 0, sprayTimer: 0, speedSprayTimer: 0,
+    aiDelay: 0, hpShown: -1, vis: null
+  };
+}
+
+/** Push one fighter's oriented box out of every static AABB (walls, crates). */
+function solveWalls(f) {
+  const D = f.def;
   const P = CONFIG.PHYSICS;
-  const invM = robot.invMass, invI = robot.invInertia;
+  const invM = f.invMass, invI = f.invInertia;
   let bestImpact = 0;
   let impact = null;
 
   for (let iter = 0; iter < P.solverIterations; iter++) {
     for (const c of ARENA.colliders.all) {
-      const dx0 = robot.x - c.x, dz0 = robot.z - c.z;
-      if (Math.abs(dx0) > c.hx + ROBOT_BOUND_R || Math.abs(dz0) > c.hz + ROBOT_BOUND_R) continue;
+      const dx0 = f.x - c.x, dz0 = f.z - c.z;
+      if (Math.abs(dx0) > c.hx + f.boundR || Math.abs(dz0) > c.hz + f.boundR) continue;
 
-      const sy = Math.sin(robot.yaw), cy = Math.cos(robot.yaw);
+      const sy = Math.sin(f.yaw), cy = Math.cos(f.yaw);
       const Ux = cy, Uz = -sy;   // robot local X (right)
       const Vx = sy, Vz = cy;    // robot local Z (back)
       const dx = dx0, dz = dz0;
@@ -530,7 +708,7 @@ function solveCollisions() {
         else if (a === 1) { ax = Vx; az = Vz; }
         else if (a === 2) { ax = 1; az = 0; }
         else { ax = 0; az = 1; }
-        const ra = R.halfW * Math.abs(Ux * ax + Uz * az) + R.halfL * Math.abs(Vx * ax + Vz * az);
+        const ra = D.halfW * Math.abs(Ux * ax + Uz * az) + D.halfL * Math.abs(Vx * ax + Vz * az);
         const rb = c.hx * Math.abs(ax) + c.hz * Math.abs(az);
         const dist = dx * ax + dz * az;
         const pen = ra + rb - Math.abs(dist);
@@ -543,188 +721,266 @@ function solveCollisions() {
       }
       if (overlap <= 0) continue;
 
-      // Push the robot fully out of the wall.
-      robot.x += nx * overlap;
-      robot.z += nz * overlap;
+      // Push the fighter fully out of the wall.
+      f.x += nx * overlap;
+      f.z += nz * overlap;
 
-      // Find a contact point on the robot surface, offset sideways when the hit is off centre.
-      const qx = clamp(robot.x, c.x - c.hx, c.x + c.hx) - robot.x;
-      const qz = clamp(robot.z, c.z - c.hz, c.z + c.hz) - robot.z;
+      // Contact point on the robot surface, offset sideways when the hit is off centre.
+      const qx = clamp(f.x, c.x - c.hx, c.x + c.hx) - f.x;
+      const qz = clamp(f.z, c.z - c.hz, c.z + c.hz) - f.z;
       const nu = nx * Ux + nz * Uz;
       const nv = nx * Vx + nz * Vz;
       const tx = -nz, tz = nx;
       let rx, rz;
       if (Math.abs(nu) > 0.82) {
-        const off = clamp(qx * tx + qz * tz, -R.halfL, R.halfL);
-        rx = Ux * (-Math.sign(nu) * R.halfW) + tx * off;
-        rz = Uz * (-Math.sign(nu) * R.halfW) + tz * off;
+        const off = clamp(qx * tx + qz * tz, -D.halfL, D.halfL);
+        rx = Ux * (-Math.sign(nu) * D.halfW) + tx * off;
+        rz = Uz * (-Math.sign(nu) * D.halfW) + tz * off;
       } else if (Math.abs(nv) > 0.82) {
-        const off = clamp(qx * tx + qz * tz, -R.halfW, R.halfW);
-        rx = Vx * (-Math.sign(nv) * R.halfL) + tx * off;
-        rz = Vz * (-Math.sign(nv) * R.halfL) + tz * off;
+        const off = clamp(qx * tx + qz * tz, -D.halfW, D.halfW);
+        rx = Vx * (-Math.sign(nv) * D.halfL) + tx * off;
+        rz = Vz * (-Math.sign(nv) * D.halfL) + tz * off;
       } else {
-        const lu = (nu >= 0 ? -1 : 1) * R.halfW;
-        const lv = (nv >= 0 ? -1 : 1) * R.halfL;
+        const lu = (nu >= 0 ? -1 : 1) * D.halfW;
+        const lv = (nv >= 0 ? -1 : 1) * D.halfL;
         rx = Ux * lu + Vx * lv;
         rz = Uz * lu + Vz * lv;
       }
 
-      // Velocity of the robot material at the contact point.
-      let vpx = robot.vx + robot.yawVel * rz;
-      let vpz = robot.vz - robot.yawVel * rx;
+      // Velocity of the material at the contact point.
+      let vpx = f.vx + f.yawVel * rz;
+      let vpz = f.vz - f.yawVel * rx;
       const vn = vpx * nx + vpz * nz;
       if (vn >= 0) continue; // already separating
 
       const crossN = rx * nz - rz * nx;
       const denomN = invM + crossN * crossN * invI;
       const j = -(1 + P.wallRestitution) * vn / denomN;
-      robot.vx += j * nx * invM;
-      robot.vz += j * nz * invM;
-      robot.yawVel += crossN * j * invI;
+      f.vx += j * nx * invM;
+      f.vz += j * nz * invM;
+      f.yawVel += crossN * j * invI;
 
       // Coulomb friction along the wall.
-      vpx = robot.vx + robot.yawVel * rz;
-      vpz = robot.vz - robot.yawVel * rx;
+      vpx = f.vx + f.yawVel * rz;
+      vpz = f.vz - f.yawVel * rx;
       const vt = vpx * tx + vpz * tz;
       const crossT = rx * tz - rz * tx;
       const denomT = invM + crossT * crossT * invI;
       let jt = denomT > 1e-8 ? -vt / denomT : 0;
       const maxJt = P.wallFriction * j;
       jt = clamp(jt, -maxJt, maxJt);
-      robot.vx += jt * tx * invM;
-      robot.vz += jt * tz * invM;
-      robot.yawVel += crossT * jt * invI;
+      f.vx += jt * tx * invM;
+      f.vz += jt * tz * invM;
+      f.yawVel += crossT * jt * invI;
 
       if (-vn > bestImpact) {
         bestImpact = -vn;
-        impact = { x: robot.x + rx, y: 0.46, z: robot.z + rz, nx, nz };
+        impact = { x: f.x + rx, y: 0.46, z: f.z + rz, nx, nz };
       }
     }
   }
 
-  if (impact && bestImpact > P.impactThreshold && robot.impactCooldown <= 0) {
+  if (impact && bestImpact > P.impactThreshold && f.impactCooldown <= 0) {
     const power = clamp(bestImpact / 4, 0, 1);
     FX.burst(impact.x, impact.y, impact.z, CONFIG.FX.wallSparkCount, ['#FFB84A', '#FF6B5E', '#F4F1EA', '#3ED6E0'], 0.65, 1.5, 3.5 + power * 5, 0.34);
     cameraRig.shake = Math.max(cameraRig.shake, 0.07 + power * 0.2);
     AUDIO.impact(0.35 + power * 0.65);
-    robot.impactCooldown = P.impactCooldown;
+    f.impactCooldown = P.impactCooldown;
   }
 }
 
-function stepPhysics(dt) {
-  const R = CONFIG.ROBOT;
-  const P = CONFIG.PHYSICS;
-  const A = CONFIG.ARENA;
+/** Robot against robot: dynamic boxes with mass, bounce and spin on off-centre hits. */
+function solvePairs() {
+  for (let i = 0; i < fighters.length; i++) {
+    for (let j = i + 1; j < fighters.length; j++) {
+      const A = fighters[i], B = fighters[j];
+      if (!A.alive || !B.alive || A.fall.active || B.fall.active) continue;
+      const dx0 = A.x - B.x, dz0 = A.z - B.z;
+      if (Math.abs(dx0) > A.boundR + B.boundR || Math.abs(dz0) > A.boundR + B.boundR) continue;
 
-  robot.prevX = robot.x; robot.prevZ = robot.z; robot.prevYaw = robot.yaw; robot.prevY = robot.y;
-  robot.impactCooldown = Math.max(0, robot.impactCooldown - dt);
+      const aSy = Math.sin(A.yaw), aCy = Math.cos(A.yaw);
+      const bSy = Math.sin(B.yaw), bCy = Math.cos(B.yaw);
+      const axes = [
+        [aCy, -aSy], [aSy, aCy], [bCy, -bSy], [bSy, bCy]
+      ];
+      let overlap = Infinity, nx = 0, nz = 0;
+      for (const ax of axes) {
+        const px = ax[0], pz = ax[1];
+        const ra = A.def.halfW * Math.abs(aCy * px - aSy * pz) + A.def.halfL * Math.abs(aSy * px + aCy * pz);
+        const rb = B.def.halfW * Math.abs(bCy * px - bSy * pz) + B.def.halfL * Math.abs(bSy * px + bCy * pz);
+        const d = dx0 * px + dz0 * pz;
+        const pen = ra + rb - Math.abs(d);
+        if (pen <= 0) { overlap = -1; break; }
+        if (pen < overlap) {
+          overlap = pen;
+          const s = d < 0 ? -1 : 1;
+          nx = px * s; nz = pz * s;
+        }
+      }
+      if (overlap <= 0) continue;
+
+      const invSum = A.invMass + B.invMass;
+      A.x += nx * overlap * (A.invMass / invSum);
+      A.z += nz * overlap * (A.invMass / invSum);
+      B.x -= nx * overlap * (B.invMass / invSum);
+      B.z -= nz * overlap * (B.invMass / invSum);
+
+      // Contact at the midpoint between the two centres.
+      const px = (A.x + B.x) * 0.5, pz = (A.z + B.z) * 0.5;
+      const rAx = px - A.x, rAz = pz - A.z, rBx = px - B.x, rBz = pz - B.z;
+      const vpx = (A.vx + A.yawVel * rAz) - (B.vx + B.yawVel * rBz);
+      const vpz = (A.vz - A.yawVel * rAx) - (B.vz - B.yawVel * rBx);
+      const vn = vpx * nx + vpz * nz;
+      if (vn >= 0) continue;
+
+      const cA = rAx * nz - rAz * nx, cB = rBx * nz - rBz * nx;
+      const denom = invSum + cA * cA * A.invInertia + cB * cB * B.invInertia;
+      const jn = -(1 + 0.28) * vn / denom;
+      A.vx += jn * nx * A.invMass; A.vz += jn * nz * A.invMass; A.yawVel += cA * jn * A.invInertia;
+      B.vx -= jn * nx * B.invMass; B.vz -= jn * nz * B.invMass; B.yawVel -= cB * jn * B.invInertia;
+
+      // Friction along the contact so robots do not slide off each other freely.
+      const tx = -nz, tz = nx;
+      const vt = vpx * tx + vpz * tz;
+      const tA = rAx * tz - rAz * tx, tB = rBx * tz - rBz * tx;
+      const denomT = invSum + tA * tA * A.invInertia + tB * tB * B.invInertia;
+      let jt = denomT > 1e-8 ? -vt / denomT : 0;
+      const maxJt = 0.25 * Math.abs(jn);
+      jt = clamp(jt, -maxJt, maxJt);
+      A.vx += jt * tx * A.invMass; A.vz += jt * tz * A.invMass; A.yawVel += tA * jt * A.invInertia;
+      B.vx -= jt * tx * B.invMass; B.vz -= jt * tz * B.invMass; B.yawVel -= tB * jt * B.invInertia;
+
+      if (-vn > 1.7 && A.impactCooldown <= 0 && B.impactCooldown <= 0) {
+        const power = clamp(-vn / 5, 0, 1);
+        const hy = 0.62;
+        FX.burst(px, hy, pz, 14, ['#FFB84A', '#F4F1EA', '#3ED6E0'], 0.6, 1.4, 4.0 + power * 4, 0.34);
+        cameraRig.shake = Math.max(cameraRig.shake, 0.08 + power * 0.22);
+        AUDIO.impact(0.4 + power * 0.6);
+        A.impactCooldown = CONFIG.PHYSICS.impactCooldown;
+        B.impactCooldown = CONFIG.PHYSICS.impactCooldown;
+      }
+    }
+  }
+}
+
+function stepFighter(f, dt) {
+  const D = f.def, P = CONFIG.PHYSICS, A = CONFIG.ARENA;
+  f.prevX = f.x; f.prevZ = f.z; f.prevY = f.y; f.prevYaw = f.yaw;
+  f.impactCooldown = Math.max(0, f.impactCooldown - dt);
 
   // --- falling off an open drydock edge -------------------------------
-  if (state.fall.active) {
-    state.fall.timer += dt;
-    robot.vy -= P.gravity * dt;
-    robot.y += robot.vy * dt;
-    robot.x += robot.vx * dt;
-    robot.z += robot.vz * dt;
-    robot.vx *= Math.exp(-0.7 * dt);
-    robot.vz *= Math.exp(-0.7 * dt);
-    robot.yaw += robot.yawVel * dt;
-    if (!state.fall.splashed && robot.y <= A.waterY + 0.12) {
-      state.fall.splashed = true;
-      FX.splash(robot.x, A.waterY, robot.z);
+  if (f.fall.active) {
+    f.fall.timer += dt;
+    f.vy -= P.gravity * dt;
+    f.y += f.vy * dt;
+    f.x += f.vx * dt;
+    f.z += f.vz * dt;
+    f.vx *= Math.exp(-0.7 * dt);
+    f.vz *= Math.exp(-0.7 * dt);
+    f.yaw = wrapAngle(f.yaw + f.yawVel * dt);
+    if (!f.fall.splashed && f.y <= A.waterY + 0.12) {
+      f.fall.splashed = true;
+      FX.splash(f.x, A.waterY, f.z);
       AUDIO.splash();
-      robotRoot.visible = false;
-      cameraRig.shake = Math.max(cameraRig.shake, 0.24);
+      if (f.vis) f.vis.root.visible = false;
+      if (isBattle()) {
+        f.alive = false;
+        endRound(otherOf(f), f.def.name + ' went overboard');
+      } else {
+        cameraRig.shake = Math.max(cameraRig.shake, 0.24);
+      }
     }
-    if (state.fall.timer >= A.fallRespawnDelay + 0.5) respawnRobot();
+    if (f.fall.timer >= A.fallRespawnDelay + 0.5 && !isBattle()) respawnFighter(f);
     return;
   }
+  if (!f.alive) return;
 
-  // --- steering input to wheel forces --------------------------------
-  const cmd = getDriveInput();
-  robot.throttle += (cmd.throttle - robot.throttle) * damp(R.throttleResponse, dt);
-  robot.steer += (cmd.steer - robot.steer) * damp(R.steerResponse, dt);
+  // --- driver or computer ---------------------------------------------
+  const cmd = f.control === 'ai' ? AI.think(f, dt) : getDriveInput(f);
+  f.throttle += (cmd.throttle - f.throttle) * damp(D.throttleResponse, dt);
+  f.steer += (cmd.steer - f.steer) * damp(D.steerResponse, dt);
 
-  const sy = Math.sin(robot.yaw), cy = Math.cos(robot.yaw);
+  const sy = Math.sin(f.yaw), cy = Math.cos(f.yaw);
   const Fx = -sy, Fz = -cy;     // forward
   const Rx = cy, Rz = -sy;      // right
 
-  let vF = robot.vx * Fx + robot.vz * Fz;
-  let vR = robot.vx * Rx + robot.vz * Rz;
+  let vF = f.vx * Fx + f.vz * Fz;
+  let vR = f.vx * Rx + f.vz * Rz;
   const prevVF = vF;
+
+  // An attack lunge lifts the speed cap while the weapon runs.
+  const extra = f.atk.active ? D.weapon.lunge : 0;
+  const top = f.topSpeed + extra;
+  const rev = f.reverseSpeed + extra * 0.35;
 
   // Engine, brakes and passive drag.
   let aF = 0;
-  const thr = robot.throttle;
+  const thr = f.throttle;
   if (thr > 0.01) {
     if (vF < -0.35) {
-      aF += R.brake * thr;
+      aF += D.brake * thr;
     } else {
-      const ratio = clamp(vF / TOP_SPEED, 0, 1);
-      aF += thr * R.accel * (1 - ratio);
+      const ratio = clamp(vF / top, 0, 1);
+      aF += thr * D.accel * (1 - ratio);
     }
   } else if (thr < -0.01) {
     if (vF > 0.35) {
-      aF += R.brake * thr;
+      aF += D.brake * thr;
     } else {
-      const ratio = clamp(-vF / REVERSE_SPEED, 0, 1);
-      aF += thr * R.reverseAccel * (1 - ratio);
+      const ratio = clamp(-vF / rev, 0, 1);
+      aF += thr * D.reverseAccel * (1 - ratio);
     }
   }
 
   if (Math.abs(thr) < 0.01) {
-    const dec = (R.rollingResist + R.drag * Math.abs(vF)) * dt;
+    const dec = (D.rollingResist + D.drag * Math.abs(vF)) * dt;
     if (Math.abs(vF) <= dec) {
       aF -= vF / Math.max(dt, 1e-6);
     } else {
-      aF -= Math.sign(vF) * (R.rollingResist + R.drag * Math.abs(vF));
+      aF -= Math.sign(vF) * (D.rollingResist + D.drag * Math.abs(vF));
     }
-  } else if ((thr > 0 && vF > TOP_SPEED) || (thr < 0 && vF < -REVERSE_SPEED)) {
-    aF -= (R.rollingResist + R.drag * Math.abs(vF)) * Math.sign(vF);
+  } else if ((thr > 0 && vF > top) || (thr < 0 && vF < -rev)) {
+    aF -= (D.rollingResist + D.drag * Math.abs(vF)) * Math.sign(vF);
   }
 
   vF += aF * dt;
-  vF = clamp(vF, -REVERSE_SPEED, TOP_SPEED);
+  vF = clamp(vF, -rev, top);
 
-  // Tyres: strong sideways grip, but it is capped so hard turns drift.
-  let aR = -vR * R.lateralGrip;
-  aR = clamp(aR, -R.maxLateralAccel, R.maxLateralAccel);
+  // Tyres: strong sideways grip, capped so hard turns drift.
+  let aR = -vR * D.lateralGrip;
+  aR = clamp(aR, -D.maxLateralAccel, D.maxLateralAccel);
   vR += aR * dt;
 
-  robot.vx = Fx * vF + Rx * vR;
-  robot.vz = Fz * vF + Rz * vR;
+  f.vx = Fx * vF + Rx * vR;
+  f.vz = Fz * vF + Rz * vR;
 
-  // Steering: a slow skid-steer pivot at rest, full turn rate once rolling.
-  const speedNorm = clamp(Math.abs(vF) / TOP_SPEED, 0, 1);
-  const turnRate = R.pivotTurnRate + (R.turnRate - R.pivotTurnRate) * Math.pow(speedNorm, 0.55);
-  const targetYawVel = -robot.steer * turnRate;
-  const maxDelta = R.turnAccel * dt;
-  robot.yawVel += clamp(targetYawVel - robot.yawVel, -maxDelta, maxDelta);
+  // Steering: slow skid-steer pivot at rest, full turn rate once rolling.
+  const speedNorm = clamp(Math.abs(vF) / f.topSpeed, 0, 1);
+  const turnRate = D.pivotTurnRate + (D.turnRate - D.pivotTurnRate) * Math.pow(speedNorm, 0.55);
+  const targetYawVel = -f.steer * turnRate;
+  const maxDelta = D.turnAccel * dt;
+  f.yawVel += clamp(targetYawVel - f.yawVel, -maxDelta, maxDelta);
 
   // Integrate.
-  robot.x += robot.vx * dt;
-  robot.z += robot.vz * dt;
-  robot.yaw = wrapAngle(robot.yaw + robot.yawVel * dt);
+  f.x += f.vx * dt;
+  f.z += f.vz * dt;
+  f.yaw = wrapAngle(f.yaw + f.yawVel * dt);
 
   // Walls and crates.
-  solveCollisions();
+  solveWalls(f);
 
   // Recompute body-frame speeds for lean, skids and HUD.
-  const sy2 = Math.sin(robot.yaw), cy2 = Math.cos(robot.yaw);
-  const Fx2 = -sy2, Fz2 = -cy2, Rx2 = cy2, Rz2 = -sy2;
-  vF = robot.vx * Fx2 + robot.vz * Fz2;
-  vR = robot.vx * Rx2 + robot.vz * Rz2;
-  robot.vF = vF;
-  robot.vR = vR;
-  robot.lastLongAcc = clamp((vF - prevVF) / Math.max(dt, 1e-6), -16, 16);
+  const sy2 = Math.sin(f.yaw), cy2 = Math.cos(f.yaw);
+  vF = f.vx * -sy2 + f.vz * -cy2;
+  vR = f.vx * cy2 + f.vz * -sy2;
+  f.vF = vF;
+  f.vR = vR;
+  f.lastLongAcc = clamp((vF - prevVF) / Math.max(dt, 1e-6), -16, 16);
 
   // Open edges lead to the water.
-  if (isOutsideArena(robot.x, robot.z)) {
-    startFall();
-    return;
-  }
+  if (isOutsideArena(f.x, f.z)) { startFall(f); return; }
 
-  emitDriveFX(dt);
+  if (f === robot) emitDriveFX(dt);
 }
 
 function isOutsideArena(x, z) {
@@ -732,63 +988,61 @@ function isOutsideArena(x, z) {
   return x < -A.halfW - m || x > A.halfW + m || z < -A.halfD - m || z > A.halfD + m;
 }
 
-function startFall() {
-  if (state.fall.active) return;
-  state.fall.active = true;
-  state.fall.splashed = false;
-  state.fall.timer = 0;
-  robot.throttle = 0;
-  robot.steer = 0;
-  robot.vx *= 0.88;
-  robot.vz *= 0.88;
-  robot.yawVel *= 0.45;
-  robot.vy = 0;
+function startFall(f) {
+  if (f.fall.active) return;
+  f.fall.active = true;
+  f.fall.splashed = false;
+  f.fall.timer = 0;
+  f.throttle = 0;
+  f.steer = 0;
+  f.atk.active = false;
+  f.vx *= 0.88;
+  f.vz *= 0.88;
+  f.yawVel *= 0.45;
+  f.vy = 0;
   cameraRig.shake = Math.max(cameraRig.shake, 0.16);
-  UI.showToast('OVERBOARD · RESETTING');
+  if (f === robot) UI.showToast('OVERBOARD · RESETTING');
 }
 
-function respawnRobot() {
-  resetRobot();
-  UI.showToast('GYRO BACK ON DECK', 1300);
-}
-
-function resetRobot() {
+function respawnFighter(f) {
   const sp = CONFIG.ARENA.spawn;
-  robot.x = sp.x; robot.z = sp.z; robot.y = 0;
-  robot.prevX = sp.x; robot.prevZ = sp.z; robot.prevY = 0;
-  robot.yaw = sp.yaw; robot.prevYaw = sp.yaw;
-  robot.vx = 0; robot.vz = 0; robot.vy = 0; robot.yawVel = 0;
-  robot.vF = 0; robot.vR = 0; robot.throttle = 0; robot.steer = 0;
-  robot.leanRoll = 0; robot.leanPitch = 0; robot.lastLongAcc = 0;
-  robot.impactCooldown = 0; robot.skidTimer = 0; robot.sprayTimer = 0; robot.speedSprayTimer = 0;
-  state.fall.active = false;
-  state.fall.splashed = false;
-  state.fall.timer = 0;
+  f.x = sp.x; f.z = sp.z; f.y = 0;
+  f.prevX = sp.x; f.prevZ = sp.z; f.prevY = 0;
+  f.yaw = sp.yaw; f.prevYaw = sp.yaw;
+  f.vx = 0; f.vz = 0; f.vy = 0; f.yawVel = 0;
+  f.vF = 0; f.vR = 0; f.throttle = 0; f.steer = 0;
+  f.leanRoll = 0; f.leanPitch = 0; f.lastLongAcc = 0;
+  f.impactCooldown = 0; f.skidTimer = 0; f.sprayTimer = 0; f.speedSprayTimer = 0;
+  f.atk.active = false; f.atk.cd = 0; f.atk.t = 0; f.atk.hit = 0;
+  f.fall.active = false; f.fall.splashed = false; f.fall.timer = 0;
   state.accumulator = 0;
-  if (robotRoot) {
-    robotRoot.visible = true;
-    robotRoot.position.set(sp.x, 0, sp.z);
-    robotRoot.rotation.y = sp.yaw;
+  if (f.vis) {
+    f.vis.root.visible = true;
+    f.vis.root.position.set(sp.x, 0, sp.z);
+    f.vis.root.rotation.y = sp.yaw;
   }
-  if (cameraRig) cameraRig.snap = true;
+  if (f === robot && cameraRig) cameraRig.snap = true;
+  UI.showToast(f.def.name + ' BACK ON DECK', 1300);
 }
 
+function stepPhysics(dt) {
+  if (state.roundOver) return;
+  for (const f of fighters) stepFighter(f, dt);
+  for (const f of fighters) updateAttack(f, dt);
+  solvePairs();
+}
 // ============================================================================
-// INPUT — keyboard (WASD) plus a floating multitouch joystick on the left half.
+// INPUT — keyboard, a floating multitouch joystick on the left half, an
+// attack button, and a small direction pad for player 2 on touch screens.
 // ============================================================================
-const KEY_MAP = {
-  KeyW: 'up', ArrowUp: 'up',
-  KeyS: 'down', ArrowDown: 'down',
-  KeyA: 'left', ArrowLeft: 'left',
-  KeyD: 'right', ArrowRight: 'right'
-};
+const DRIVE_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
 function bindInput() {
   window.addEventListener('keydown', onKeyDown, { passive: false });
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', onWindowBlur);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && state.phase === 'drive' && !state.paused) setPaused(true);
+    if (document.hidden && state.phase === 'drive' && !state.paused && !state.roundOver) setPaused(true);
   });
 
   dom.joyZone.addEventListener('pointerdown', onJoyDown, { passive: false });
@@ -796,56 +1050,91 @@ function bindInput() {
   window.addEventListener('pointerup', onJoyEnd);
   window.addEventListener('pointercancel', onJoyEnd);
 
+  // Attack button (player 1, touch and mouse).
+  dom.attackBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    AUDIO.unlock();
+    if (robot) tryAttack(robot);
+  }, { passive: false });
+
+  // Player 2 touch pad.
+  const padBtns = dom.pad.querySelectorAll('button[data-dir]');
+  padBtns.forEach((btn) => {
+    const dir = btn.dataset.dir;
+    const down = (e) => { e.preventDefault(); input.pad[dir] = true; btn.classList.add('on'); AUDIO.unlock(); };
+    const up = (e) => { e.preventDefault(); input.pad[dir] = false; btn.classList.remove('on'); };
+    btn.addEventListener('pointerdown', down, { passive: false });
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('pointerleave', up);
+  });
+  dom.padAtk.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    AUDIO.unlock();
+    if (fighters[1] && fighters[1].control === 'p2') tryAttack(fighters[1]);
+  }, { passive: false });
+
   // WebAudio may only start after a user gesture.
   window.addEventListener('pointerdown', () => AUDIO.unlock(), { passive: true });
   window.addEventListener('keydown', () => AUDIO.unlock(), { passive: true });
 
   dom.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  const coarse = isCoarse || ((navigator.maxTouchPoints || 0) > 0 && window.innerWidth < 900);
-  dom.hint.innerHTML = coarse
-    ? 'LEFT THUMB <b>DRIVE</b> · VIEW BUTTON <b>CAMERA</b>'
-    : 'W A S D <b>DRIVE</b> · C <b>VIEW</b> · ESC <b>PAUSE</b>';
+  dom.hint.innerHTML = isTouch
+    ? (state.mode === 'versus'
+      ? 'P1 LEFT JOY + <b>ATK</b> · P2 PAD'
+      : 'LEFT THUMB <b>DRIVE</b> · RIGHT THUMB <b>ATTACK</b>')
+    : (state.mode === 'versus'
+      ? 'P1 <b>WASD + F</b> · P2 <b>ARROWS + ENTER</b> · C VIEW'
+      : 'W A S D <b>DRIVE</b> · SPACE <b>ATTACK</b> · C <b>VIEW</b> · ESC <b>PAUSE</b>');
 }
 
 function onKeyDown(e) {
-  if (state.phase === 'loading') return;
+  if (state.phase !== 'drive') return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  const mapped = KEY_MAP[e.code];
-  if (mapped) {
-    if (!state.paused) input.keys[mapped] = true;
+  const code = e.code;
+  if (DRIVE_CODES.has(code)) {
+    if (!state.paused) input.keys[code] = true;
     e.preventDefault();
     return;
   }
   if (e.repeat) return;
-  if (e.code === 'KeyC') {
+  if (code === 'Space' || code === 'KeyF' || code === 'KeyJ') {
+    e.preventDefault();
+    if (!state.paused) tryAttack(robot);
+  } else if (code === 'Enter' || code === 'NumpadEnter' || code === 'Slash' || code === 'ShiftRight') {
+    e.preventDefault();
+    if (!state.paused && fighters[1] && fighters[1].control === 'p2') tryAttack(fighters[1]);
+  } else if (code === 'KeyC') {
     cycleCamera();
     e.preventDefault();
-  } else if (e.code === 'Escape' || e.code === 'KeyP') {
+  } else if (code === 'Escape' || code === 'KeyP') {
     togglePause();
     e.preventDefault();
   }
 }
 
 function onKeyUp(e) {
-  const mapped = KEY_MAP[e.code];
-  if (mapped) input.keys[mapped] = false;
+  if (DRIVE_CODES.has(e.code)) input.keys[e.code] = false;
 }
 
 function onWindowBlur() {
   clearKeys();
   releaseJoy();
+  releasePad();
 }
 
 function clearKeys() {
-  input.keys.up = false;
-  input.keys.down = false;
-  input.keys.left = false;
-  input.keys.right = false;
+  for (const c of DRIVE_CODES) input.keys[c] = false;
+}
+
+function releasePad() {
+  input.pad.up = input.pad.down = input.pad.left = input.pad.right = false;
+  if (dom.pad) dom.pad.querySelectorAll('button[data-dir]').forEach((b) => b.classList.remove('on'));
 }
 
 function onJoyDown(e) {
-  if (state.phase === 'loading' || state.paused) return;
+  if (state.phase !== 'drive' || state.paused) return;
   const j = input.joy;
   if (j.id !== null) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -905,32 +1194,52 @@ function releaseJoy() {
   setJoyKnobOffset(0, 0);
 }
 
+/** Keyboard / pad axes for one control slot. */
+function moveAxes(control) {
+  let x = 0, y = 0;
+  const k = input.keys;
+  if (control === 'p1') {
+    x += (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0);
+    y += (k.KeyW ? 1 : 0) - (k.KeyS ? 1 : 0);
+    if (state.mode !== 'versus') {
+      x += (k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0);
+      y += (k.ArrowUp ? 1 : 0) - (k.ArrowDown ? 1 : 0);
+    }
+  } else if (control === 'p2') {
+    const p = input.pad;
+    x += ((k.ArrowRight || p.right) ? 1 : 0) - ((k.ArrowLeft || p.left) ? 1 : 0);
+    y += ((k.ArrowUp || p.up) ? 1 : 0) - ((k.ArrowDown || p.down) ? 1 : 0);
+  }
+  return { x, y };
+}
+
 /**
- * Turn joystick / keyboard axes into throttle and steer for the robot.
+ * Turn joystick / keyboard axes into throttle and steer for one fighter.
  * Chase view is robot-relative. Overview and side views use the camera axes,
  * so pushing up always moves the robot toward the top of the screen.
  */
-function getDriveInput() {
-  if (state.paused || state.phase !== 'drive' || state.fall.active) return { throttle: 0, steer: 0 };
-  const j = input.joy;
-  let ix = j.active ? j.x : 0;
-  let iy = j.active ? j.y : 0;
-  ix += (input.keys.right ? 1 : 0) - (input.keys.left ? 1 : 0);
-  iy += (input.keys.up ? 1 : 0) - (input.keys.down ? 1 : 0);
+function getDriveInput(f) {
+  if (state.paused || state.phase !== 'drive' || state.roundOver) return { throttle: 0, steer: 0 };
+  if (!f || !f.alive || f.fall.active) return { throttle: 0, steer: 0 };
+  let ix = 0, iy = 0;
+  if (f.control === 'p1' && input.joy.active) { ix += input.joy.x; iy += input.joy.y; }
+  const ax = moveAxes(f.control);
+  ix += ax.x;
+  iy += ax.y;
   ix = clamp(ix, -1, 1);
   iy = clamp(iy, -1, 1);
   if (Math.hypot(ix, iy) < CONFIG.INPUT.deadzone) return { throttle: 0, steer: 0 };
 
   let throttle = 0, steer = 0;
-  if (state.cameraMode === 'chase') {
+  if (state.cameraMode === 'chase' || f.control === 'p2') {
     throttle = iy;
     steer = ix * (iy < -0.05 ? -1 : 1); // reversing flips steering so the tail follows the stick
   } else {
-    const f = cameraRig.axesF, r = cameraRig.axesR;
-    const Dx = f.x * iy + r.x * ix;
-    const Dz = f.z * iy + r.z * ix;
-    const Fx = -Math.sin(robot.yaw), Fz = -Math.cos(robot.yaw);
-    const Rx = Math.cos(robot.yaw), Rz = -Math.sin(robot.yaw);
+    const fc = cameraRig.axesF, rc = cameraRig.axesR;
+    const Dx = fc.x * iy + rc.x * ix;
+    const Dz = fc.z * iy + rc.z * ix;
+    const Fx = -Math.sin(f.yaw), Fz = -Math.cos(f.yaw);
+    const Rx = Math.cos(f.yaw), Rz = -Math.sin(f.yaw);
     const df = Dx * Fx + Dz * Fz;
     const dr = Dx * Rx + Dz * Rz;
     throttle = clamp(df, -1, 1);
@@ -940,14 +1249,9 @@ function getDriveInput() {
 }
 
 // ============================================================================
-// ROBOTS — code-built models. Phase 1 has one robot: GYRO.
+// ROBOTS — code-built models for GYRO (drum spinner), LANCER (ram lancer)
+// and BULWARK (hammer tank), plus their wheel, lean and weapon animation.
 // ============================================================================
-let robotRoot = null;
-let robotLean = null;
-let drumSpin = null;
-const wheelSpins = [];
-const frontPivots = [];
-
 function makeCanvasTexture(w, h, draw, opts = {}) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
@@ -1004,31 +1308,54 @@ function makeStrut(parent, a, b, radius, mat) {
   return mesh;
 }
 
-function makeDecalTexture(kind) {
+function makeRobotMats(accentHex) {
+  const accent = new THREE.Color(accentHex);
+  const accentDark = accent.clone().multiplyScalar(0.72);
+  return {
+    navy: new THREE.MeshStandardMaterial({ color: 0x162a44, roughness: 0.42, metalness: 0.72 }),
+    coral: new THREE.MeshStandardMaterial({ color: accent, roughness: 0.36, metalness: 0.42 }),
+    coralDark: new THREE.MeshStandardMaterial({ color: accentDark, roughness: 0.46, metalness: 0.5 }),
+    offwhite: new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.46, metalness: 0.32 }),
+    steel: new THREE.MeshStandardMaterial({ color: 0xb9c4d2, roughness: 0.28, metalness: 0.92 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x0c1625, roughness: 0.5, metalness: 0.65 }),
+    drum: new THREE.MeshStandardMaterial({ color: 0x63758b, roughness: 0.24, metalness: 0.95 }),
+    tire: new THREE.MeshStandardMaterial({ color: 0x0a0d13, roughness: 0.93, metalness: 0.05 }),
+    tread: new THREE.MeshStandardMaterial({ color: 0x1b2029, roughness: 0.86, metalness: 0.08 }),
+    rim: new THREE.MeshStandardMaterial({ color: 0xc6d0dc, roughness: 0.3, metalness: 0.9 }),
+    bolt: new THREE.MeshStandardMaterial({ color: 0x8d9aab, roughness: 0.34, metalness: 0.9 }),
+    glow: new THREE.MeshStandardMaterial({ color: 0x0e3b42, emissive: accent, emissiveIntensity: 2.4, roughness: 0.3, metalness: 0.2 }),
+    tail: new THREE.MeshStandardMaterial({ color: 0x3a0d0b, emissive: 0xff5a4f, emissiveIntensity: 2.2, roughness: 0.35 }),
+    lampBasic: new THREE.MeshBasicMaterial({ color: 0x9ff3f8 })
+  };
+}
+
+function makeDecalTexture(kind, D) {
+  const accent = D.accent;
   if (kind === 'top') {
     return makeCanvasTexture(512, 592, (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
       // faint painted panel outline
       ctx.strokeStyle = 'rgba(244,241,234,.28)'; ctx.lineWidth = 5;
       ctx.strokeRect(28, 28, w - 56, h - 56);
-      // GYRO wordmark
+      // robot wordmark, sized to fit the plate
+      const fs = Math.min(122, Math.floor(430 / (0.56 * D.name.length)));
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '900 122px Impact, "Arial Narrow", sans-serif';
+      ctx.font = '900 ' + fs + 'px Impact, "Arial Narrow", sans-serif';
       ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = '#0E1A33';
-      ctx.strokeText('GYRO', w / 2, 148);
-      ctx.fillStyle = '#F4F1EA'; ctx.fillText('GYRO', w / 2, 148);
-      // cyan rule
-      ctx.fillStyle = '#3ED6E0'; ctx.fillRect(88, 214, w - 176, 12);
+      ctx.strokeText(D.name, w / 2, 148);
+      ctx.fillStyle = '#F4F1EA'; ctx.fillText(D.name, w / 2, 148);
+      // accent rule
+      ctx.fillStyle = accent; ctx.fillRect(88, 214, w - 176, 12);
       ctx.fillStyle = '#0E1A33'; ctx.fillRect(88, 232, w - 176, 4);
       // big number
       ctx.font = '900 232px Impact, "Arial Narrow", sans-serif';
       ctx.lineWidth = 12; ctx.strokeStyle = 'rgba(244,241,234,.55)';
-      ctx.strokeText('07', w / 2, 386);
-      ctx.fillStyle = '#0E1A33'; ctx.fillText('07', w / 2, 386);
-      // unit line
+      ctx.strokeText(D.number, w / 2, 386);
+      ctx.fillStyle = '#0E1A33'; ctx.fillText(D.number, w / 2, 386);
+      // class line
       ctx.font = '700 30px "Arial Narrow", sans-serif';
       ctx.fillStyle = 'rgba(244,241,234,.92)';
-      ctx.fillText('B O L T   D I V I S I O N', w / 2, 516);
+      ctx.fillText(D.cls, w / 2, 516);
       // hazard chevrons along the bottom
       ctx.save();
       ctx.beginPath(); ctx.rect(44, 542, w - 88, 28); ctx.clip();
@@ -1050,15 +1377,16 @@ function makeDecalTexture(kind) {
   // side decal
   return makeCanvasTexture(512, 128, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
+    const fs = Math.min(86, Math.floor(300 / (0.56 * D.name.length)));
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.font = '900 86px Impact, "Arial Narrow", sans-serif';
+    ctx.font = '900 ' + fs + 'px Impact, "Arial Narrow", sans-serif';
     ctx.lineJoin = 'round'; ctx.lineWidth = 10; ctx.strokeStyle = '#0E1A33';
-    ctx.strokeText('GYRO', 16, 62);
-    ctx.fillStyle = '#F4F1EA'; ctx.fillText('GYRO', 16, 62);
+    ctx.strokeText(D.name, 16, 62);
+    ctx.fillStyle = '#F4F1EA'; ctx.fillText(D.name, 16, 62);
     ctx.font = '900 64px Impact, "Arial Narrow", sans-serif';
-    ctx.lineWidth = 8; ctx.strokeText('07', 356, 62);
-    ctx.fillStyle = '#3ED6E0'; ctx.fillText('07', 356, 62);
-    ctx.fillStyle = '#3ED6E0'; ctx.fillRect(294, 34, 10, 58);
+    ctx.lineWidth = 8; ctx.strokeText(D.number, 356, 62);
+    ctx.fillStyle = accent; ctx.fillText(D.number, 356, 62);
+    ctx.fillStyle = accent; ctx.fillRect(294, 34, 10, 58);
     for (let i = 0; i < 7; i++) {
       const x = 20 + Math.random() * 410, y = 12 + Math.random() * 104, l = 10 + Math.random() * 30, a = (Math.random() - 0.5) * 0.5;
       ctx.strokeStyle = 'rgba(255,240,235,' + (0.14 + Math.random() * 0.3).toFixed(2) + ')';
@@ -1066,6 +1394,42 @@ function makeDecalTexture(kind) {
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
     }
   });
+}
+
+function addDecals(model, D, cfg) {
+  const topMat = new THREE.MeshStandardMaterial({
+    map: makeDecalTexture('top', D), transparent: true, roughness: 0.6, metalness: 0.12,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false
+  });
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(cfg.top[2], cfg.top[3]), topMat);
+  top.rotation.x = -Math.PI / 2;
+  top.position.set(0, cfg.top[0], cfg.top[1]);
+  top.renderOrder = 3;
+  model.add(top);
+  const sideTex = makeDecalTexture('side', D);
+  for (const s of [-1, 1]) {
+    const sideMat = new THREE.MeshStandardMaterial({
+      map: sideTex, transparent: true, roughness: 0.55, metalness: 0.15,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false
+    });
+    const side = new THREE.Mesh(new THREE.PlaneGeometry(cfg.side[3], cfg.side[4]), sideMat);
+    side.position.set(s * cfg.side[0], cfg.side[1], cfg.side[2]);
+    side.rotation.y = s * Math.PI / 2;
+    side.renderOrder = 3;
+    model.add(side);
+  }
+}
+
+/** Thin pale strips on the paint, like real scratches. */
+function addScratches(model, defs) {
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffe9e3, transparent: true, opacity: 0.42, depthWrite: false });
+  for (const d of defs) {
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(d[4], 0.014), mat);
+    sc.rotation.x = -Math.PI / 2; sc.rotation.z = d[3];
+    sc.position.set(d[0], d[1], d[2]);
+    sc.renderOrder = 4;
+    model.add(sc);
+  }
 }
 
 function makeWheel(M) {
@@ -1094,7 +1458,7 @@ function makeWheel(M) {
   treads.frustumCulled = false;
   spin.add(treads);
 
-  // Lug nuts on both faces of the hub, merged into one instanced mesh per wheel.
+  // Lug nuts on both faces of the hub.
   const lugs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.03, 0.03, 0.31, 6), M.bolt, 8);
   let li = 0;
   for (const side of [-1, 1]) {
@@ -1102,7 +1466,7 @@ function makeWheel(M) {
       const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
       DUMMY.position.set(0, Math.cos(a) * 0.125, Math.sin(a) * 0.125);
       DUMMY.rotation.set(0, 0, Math.PI / 2);
-      DUMMY.scale.set(side < 0 ? 1 : 1, 1, 1);
+      DUMMY.scale.set(1, 1, 1);
       DUMMY.updateMatrix();
       lugs.setMatrixAt(li++, DUMMY.matrix);
     }
@@ -1112,36 +1476,7 @@ function makeWheel(M) {
   return spin;
 }
 
-function buildRobot() {
-  const R = CONFIG.ROBOT;
-  const M = {
-    navy: new THREE.MeshStandardMaterial({ color: 0x162a44, roughness: 0.42, metalness: 0.72 }),
-    coral: new THREE.MeshStandardMaterial({ color: 0xff6b5e, roughness: 0.36, metalness: 0.42 }),
-    coralDark: new THREE.MeshStandardMaterial({ color: 0xbf443a, roughness: 0.46, metalness: 0.5 }),
-    offwhite: new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.46, metalness: 0.32 }),
-    steel: new THREE.MeshStandardMaterial({ color: 0xb9c4d2, roughness: 0.28, metalness: 0.92 }),
-    dark: new THREE.MeshStandardMaterial({ color: 0x0c1625, roughness: 0.5, metalness: 0.65 }),
-    drum: new THREE.MeshStandardMaterial({ color: 0x63758b, roughness: 0.24, metalness: 0.95 }),
-    tire: new THREE.MeshStandardMaterial({ color: 0x0a0d13, roughness: 0.93, metalness: 0.05 }),
-    tread: new THREE.MeshStandardMaterial({ color: 0x1b2029, roughness: 0.86, metalness: 0.08 }),
-    rim: new THREE.MeshStandardMaterial({ color: 0xc6d0dc, roughness: 0.3, metalness: 0.9 }),
-    bolt: new THREE.MeshStandardMaterial({ color: 0x8d9aab, roughness: 0.34, metalness: 0.9 }),
-    cyanGlow: new THREE.MeshStandardMaterial({ color: 0x0e3b42, emissive: 0x3ed6e0, emissiveIntensity: 2.4, roughness: 0.3, metalness: 0.2 }),
-    tail: new THREE.MeshStandardMaterial({ color: 0x3a0d0b, emissive: 0xff5a4f, emissiveIntensity: 2.2, roughness: 0.35 }),
-    lampBasic: new THREE.MeshBasicMaterial({ color: 0x9ff3f8 })
-  };
-
-  robotRoot = new THREE.Group();
-  robotRoot.position.set(robot.x, 0, robot.z);
-  robotRoot.rotation.y = robot.yaw;
-  robotLean = new THREE.Group();
-  robotLean.position.y = 0.55; // lean around the centre of mass
-  const model = new THREE.Group();
-  model.position.y = -0.55;
-  robotLean.add(model);
-  robotRoot.add(robotLean);
-  scene.add(robotRoot);
-
+function addGyroBody(model, M, vis, D) {
   // --- chassis plates ------------------------------------------------
   const chassis = makeBeveledPlate(1.56, 1.9, 0.38, 0.07, M.navy);
   chassis.position.set(0, 0.62, 0);
@@ -1152,7 +1487,6 @@ function buildRobot() {
     skirt.position.set(s * 0.795, 0.63, 0.03);
     skirt.castShadow = true;
     model.add(skirt);
-
     // off-white stripe along each skirt
     const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.055, 1.2), M.offwhite);
     stripe.position.set(s * 0.842, 0.72, 0.03);
@@ -1189,22 +1523,22 @@ function buildRobot() {
   // --- antenna --------------------------------------------------------
   const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.64, 6), M.steel);
   antenna.position.set(-0.56, 1.3, 0.72); antenna.castShadow = true; model.add(antenna);
-  const antennaTip = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), M.cyanGlow);
+  const antennaTip = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), M.glow);
   antennaTip.position.set(-0.56, 1.63, 0.72); model.add(antennaTip);
 
   // --- drum spinner at the nose --------------------------------------
-  drumSpin = new THREE.Group();
-  drumSpin.position.set(0, 0.64, -0.98);
-  model.add(drumSpin);
+  vis.drum = new THREE.Group();
+  vis.drum.position.set(0, 0.64, -0.98);
+  model.add(vis.drum);
 
   const drumBody = new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.305, 1.42, 22), M.drum);
-  drumBody.rotation.z = Math.PI / 2; drumBody.castShadow = true; drumSpin.add(drumBody);
+  drumBody.rotation.z = Math.PI / 2; drumBody.castShadow = true; vis.drum.add(drumBody);
 
   for (const s of [-1, 1]) {
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.335, 0.335, 0.075, 22), M.coral);
-    cap.rotation.z = Math.PI / 2; cap.position.x = s * 0.735; cap.castShadow = true; drumSpin.add(cap);
+    cap.rotation.z = Math.PI / 2; cap.position.x = s * 0.735; cap.castShadow = true; vis.drum.add(cap);
     const capHub = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.1, 12), M.steel);
-    capHub.rotation.z = Math.PI / 2; capHub.position.x = s * 0.78; drumSpin.add(capHub);
+    capHub.rotation.z = Math.PI / 2; capHub.position.x = s * 0.78; vis.drum.add(capHub);
   }
 
   const toothCount = 10;
@@ -1217,22 +1551,22 @@ function buildRobot() {
     DUMMY.updateMatrix();
     teeth.setMatrixAt(i, DUMMY.matrix);
   }
-  teeth.castShadow = true; teeth.frustumCulled = false; drumSpin.add(teeth);
+  teeth.castShadow = true; teeth.frustumCulled = false; vis.drum.add(teeth);
 
   // --- wheels, steering pivots and fenders ----------------------------
   for (const s of [-1, 1]) {
     const rearSpin = makeWheel(M);
     rearSpin.position.set(s * 0.86, 0.35, 0.62);
     model.add(rearSpin);
-    wheelSpins.push(rearSpin);
+    vis.wheels.push(rearSpin);
 
     const pivot = new THREE.Group();
     pivot.position.set(s * 0.86, 0.35, -0.62);
     const frontSpin = makeWheel(M);
     pivot.add(frontSpin);
     model.add(pivot);
-    frontPivots.push(pivot);
-    wheelSpins.push(frontSpin);
+    vis.pivots.push(pivot);
+    vis.wheels.push(frontSpin);
 
     for (const z of [-0.62, 0.62]) {
       const fender = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.07, 0.8), M.navy);
@@ -1258,7 +1592,7 @@ function buildRobot() {
   for (const s of [-1, 1]) {
     const pod = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.09), M.dark);
     pod.position.set(s * 0.43, 0.875, -0.735); pod.castShadow = true; model.add(pod);
-    const lens = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.056, 0.03), M.cyanGlow);
+    const lens = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.056, 0.03), M.glow);
     lens.position.set(s * 0.43, 0.875, -0.785); model.add(lens);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x8beaf1, transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false }));
     glow.position.set(s * 0.43, 0.875, -0.83);
@@ -1284,89 +1618,463 @@ function buildRobot() {
   bolts.frustumCulled = false;
   model.add(bolts);
 
-  // --- decals ---------------------------------------------------------
-  const topDecalTex = makeDecalTexture('top');
-  const topDecalMat = new THREE.MeshStandardMaterial({
-    map: topDecalTex, transparent: true, roughness: 0.6, metalness: 0.12,
-    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false
-  });
-  const topDecal = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 1.32), topDecalMat);
-  topDecal.rotation.x = -Math.PI / 2;
-  topDecal.position.set(0, 0.983, 0.08);
-  topDecal.renderOrder = 3;
-  model.add(topDecal);
-
-  const sideTex = makeDecalTexture('side');
-  for (const s of [-1, 1]) {
-    const sideMat = new THREE.MeshStandardMaterial({
-      map: sideTex, transparent: true, roughness: 0.55, metalness: 0.15,
-      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false
-    });
-    const sideDecal = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 0.225), sideMat);
-    sideDecal.position.set(s * 0.834, 0.665, 0.05);
-    sideDecal.rotation.y = s * Math.PI / 2;
-    sideDecal.renderOrder = 3;
-    model.add(sideDecal);
-  }
-
-  // --- physical scratches (thin pale strips on the paint) -------------
-  const scratchMat = new THREE.MeshBasicMaterial({ color: 0xffe9e3, transparent: true, opacity: 0.42, depthWrite: false });
-  const scratchDefs = [
+  // --- decals and scratches ------------------------------------------
+  addDecals(model, D, { top: [0.983, 0.08, 1.14, 1.32], side: [0.834, 0.665, 0.05, 1.02, 0.225] });
+  addScratches(model, [
     [-0.5, 0.985, -0.42, 0.2, 0.24], [0.52, 0.985, 0.52, -0.35, 0.18], [0.25, 0.985, -0.6, 0.12, 0.26],
     [-0.36, 0.845, -0.86, 0.2, 0.16], [0.62, 0.985, -0.25, -0.2, 0.2], [0.42, 0.744, 0.52, 0.05, 0.28]
-  ];
-  for (const d of scratchDefs) {
-    const sc = new THREE.Mesh(new THREE.PlaneGeometry(d[4], 0.014), scratchMat);
-    sc.rotation.x = -Math.PI / 2; sc.rotation.z = d[3];
-    sc.position.set(d[0], d[1], d[2]);
-    sc.renderOrder = 4;
-    model.add(sc);
-  }
+  ]);
 }
 
-function updateRobotVisual(dt, alpha) {
-  const R = CONFIG.ROBOT;
-  const x = lerp(robot.prevX, robot.x, alpha);
-  const y = lerp(robot.prevY, robot.y, alpha);
-  const z = lerp(robot.prevZ, robot.z, alpha);
-  const yaw = robot.prevYaw + wrapAngle(robot.yaw - robot.prevYaw) * alpha;
-  robotRoot.position.set(x, y, z);
-  robotRoot.rotation.y = yaw;
+function addLancerBody(model, M, vis, D) {
+  const S = D.wheelScale;
+  // low, long chassis
+  const chassis = makeBeveledPlate(1.42, 2.0, 0.3, 0.06, M.navy);
+  chassis.position.set(0, 0.5, 0.02); model.add(chassis);
 
-  const speedNorm = clamp(Math.abs(robot.vF) / TOP_SPEED, 0, 1);
-  let rollT, pitchT;
-  if (state.fall.active) {
-    rollT = Math.sin(state.time * 7.5) * 0.16;
-    pitchT = Math.cos(state.time * 5.2) * 0.12;
-  } else {
-    rollT = clamp(-robot.yawVel * speedNorm * R.leanRoll + robot.vR * 0.013, -0.12, 0.12);
-    pitchT = clamp(robot.lastLongAcc * R.leanPitch, -0.09, 0.09);
+  for (const s of [-1, 1]) {
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 1.55), M.coral);
+    skirt.position.set(s * 0.725, 0.5, 0.05); skirt.castShadow = true; model.add(skirt);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.05, 1.22), M.offwhite);
+    stripe.position.set(s * 0.772, 0.57, 0.05); model.add(stripe);
   }
-  robot.leanRoll += (rollT - robot.leanRoll) * damp(8, dt);
-  robot.leanPitch += (pitchT - robot.leanPitch) * damp(7, dt);
-  robotLean.rotation.z = robot.leanRoll;
-  robotLean.rotation.x = robot.leanPitch;
+
+  const topArmor = makeBeveledPlate(1.16, 1.36, 0.14, 0.045, M.coral);
+  topArmor.position.set(0, 0.73, 0.14); model.add(topArmor);
+
+  // wedge nose, sloping down to the front
+  const wedge = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.09, 0.92), M.offwhite);
+  wedge.position.set(0, 0.46, -1.02);
+  wedge.rotation.x = 0.36; wedge.castShadow = true; model.add(wedge);
+  const wedgeUnder = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.12, 0.5), M.dark);
+  wedgeUnder.position.set(0, 0.336, -0.86); model.add(wedgeUnder);
+
+  // twin lance prongs
+  for (const s of [-1, 1]) {
+    makeStrut(model, [s * 0.44, 0.5, -1.1], [s * 0.44, 0.5, -1.7], 0.055, M.steel);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.34, 8), M.coral);
+    tip.rotation.x = -Math.PI / 2; tip.position.set(s * 0.44, 0.5, -1.86); tip.castShadow = true; model.add(tip);
+    makeStrut(model, [s * 0.44, 0.56, -0.98], [s * 0.44, 0.74, -0.7], 0.035, M.steel);
+    // prong base collars
+    const collar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.12), M.coralDark);
+    collar.position.set(s * 0.44, 0.5, -1.02); collar.castShadow = true; model.add(collar);
+  }
+
+  // rear spoiler, fins, tail light, antenna
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.05, 0.24), M.offwhite);
+  wing.position.set(0, 0.86, 0.82); wing.castShadow = true; model.add(wing);
+  for (const s of [-1, 1]) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.2, 0.22), M.coralDark);
+    fin.position.set(s * 0.52, 0.8, 0.82); fin.castShadow = true; model.add(fin);
+  }
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 0.035), M.tail);
+  tail.position.set(0, 0.58, 1.02); model.add(tail);
+  const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.56, 6), M.steel);
+  antenna.position.set(-0.5, 1.06, 0.66); antenna.castShadow = true; model.add(antenna);
+  const antennaTip = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), M.glow);
+  antennaTip.position.set(-0.5, 1.35, 0.66); model.add(antennaTip);
+
+  // wheels (open, no fenders: a light racer look)
+  for (const s of [-1, 1]) {
+    for (const z of [-0.72, 0.72]) {
+      const wheel = makeWheel(M);
+      wheel.scale.setScalar(S);
+      const pivot = new THREE.Group();
+      pivot.position.set(s * 0.8, 0.325 * S, z);
+      pivot.add(wheel);
+      model.add(pivot);
+      vis.wheels.push(wheel);
+      if (z < 0) vis.pivots.push(pivot);
+      makeStrut(model, [s * 0.5, 0.56, z * 0.5], [s * 0.78, 0.36, z], 0.04, M.steel);
+    }
+  }
+
+  // headlights
+  const glowTex = makeGlowTexture();
+  for (const s of [-1, 1]) {
+    const lens = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.06, 0.03), M.glow);
+    lens.position.set(s * 0.34, 0.68, -0.73); model.add(lens);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x8beaf1, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false }));
+    glow.position.set(s * 0.34, 0.68, -0.77); glow.scale.set(0.5, 0.5, 1); model.add(glow);
+  }
+
+  // bolts on the top plate
+  const boltPositions = [];
+  for (const s of [-1, 1]) {
+    for (const z of [-0.42, 0.1, 0.62]) boltPositions.push({ x: s * 0.44, y: 0.806, z: z + 0.14 });
+  }
+  const bolts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.03, 0.03, 0.028, 6), M.bolt, boltPositions.length);
+  boltPositions.forEach((b, i) => {
+    DUMMY.position.set(b.x, b.y, b.z);
+    DUMMY.rotation.set(0, 0, 0);
+    DUMMY.scale.set(1, 1, 1);
+    DUMMY.updateMatrix();
+    bolts.setMatrixAt(i, DUMMY.matrix);
+  });
+  bolts.frustumCulled = false;
+  model.add(bolts);
+
+  addDecals(model, D, { top: [0.806, 0.14, 0.92, 1.06], side: [0.766, 0.53, 0.05, 0.92, 0.19] });
+  addScratches(model, [
+    [-0.34, 0.81, -0.02, 0.2, 0.2], [0.36, 0.81, 0.42, -0.3, 0.16],
+    [0.1, 0.806, -0.3, 0.1, 0.2], [-0.3, 0.52, -0.86, 0.15, 0.14]
+  ]);
+}
+
+function addBulwarkBody(model, M, vis, D) {
+  const S = D.wheelScale;
+  // tall, heavy chassis
+  const chassis = makeBeveledPlate(1.86, 2.16, 0.52, 0.09, M.navy);
+  chassis.position.set(0, 0.82, 0.06); model.add(chassis);
+
+  for (const s of [-1, 1]) {
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 1.7), M.coral);
+    skirt.position.set(s * 0.95, 0.82, 0.04); skirt.castShadow = true; model.add(skirt);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.07, 1.42), M.offwhite);
+    stripe.position.set(s * 1.0, 0.9, 0.04); model.add(stripe);
+  }
+
+  const topArmor = makeBeveledPlate(1.56, 1.5, 0.2, 0.06, M.coral);
+  topArmor.position.set(0, 1.16, 0.2); model.add(topArmor);
+
+  // heavy front plow with side tusks
+  const plow = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.86, 0.16), M.offwhite);
+  plow.position.set(0, 0.74, -1.14); plow.rotation.x = 0.3; plow.castShadow = true; model.add(plow);
+  const plowEdge = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.12, 0.2), M.coralDark);
+  plowEdge.position.set(0, 0.36, -1.26); plowEdge.castShadow = true; model.add(plowEdge);
+  for (const s of [-1, 1]) {
+    const tusk = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.92, 0.34), M.coralDark);
+    tusk.position.set(s * 0.94, 0.76, -1.22); tusk.castShadow = true; model.add(tusk);
+    const tuskTip = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.4), M.offwhite);
+    tuskTip.position.set(s * 0.94, 0.38, -1.34); model.add(tuskTip);
+    // plow braces
+    makeStrut(model, [s * 0.62, 0.98, -0.72], [s * 0.62, 0.7, -1.08], 0.05, M.steel);
+  }
+
+  // rear deck, twin stacks, tail light
+  const rear = makeBeveledPlate(1.3, 0.42, 0.14, 0.04, M.navy);
+  rear.position.set(0, 1.04, 0.98); model.add(rear);
+  for (const s of [-1, 1]) {
+    const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.42, 10), M.dark);
+    stack.rotation.x = Math.PI / 2; stack.position.set(s * 0.52, 1.0, 1.06); stack.castShadow = true; model.add(stack);
+    const stackTip = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.06, 10), M.steel);
+    stackTip.rotation.x = Math.PI / 2; stackTip.position.set(s * 0.52, 1.0, 1.24); model.add(stackTip);
+  }
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.07, 0.04), M.tail);
+  tail.position.set(0, 0.82, 1.16); model.add(tail);
+
+  // overhead hammer: pivot at the back, head swings down in front
+  const hammer = new THREE.Group();
+  hammer.position.set(0, 1.24, 0.42);
+  model.add(hammer);
+  vis.hammer = hammer;
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 1.25), M.steel);
+  arm.position.set(0, 0, -0.55); arm.castShadow = true; hammer.add(arm);
+  const armCap = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.18), M.coralDark);
+  armCap.position.set(0, 0, -0.03); armCap.castShadow = true; hammer.add(armCap);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.56, 0.46), M.navy);
+  head.position.set(0, 0, -1.24); head.castShadow = true; hammer.add(head);
+  const headBand = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.14, 0.5), M.coral);
+  headBand.position.set(0, 0, -1.24); hammer.add(headBand);
+  for (const s of [-1, 1]) {
+    const face = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.6, 0.5), M.offwhite);
+    face.position.set(s * 0.64, 0, -1.24); hammer.add(face);
+  }
+  hammer.rotation.x = 0.95;
+
+  // wheels with chunky fenders
+  for (const s of [-1, 1]) {
+    for (const z of [-0.74, 0.74]) {
+      const wheel = makeWheel(M);
+      wheel.scale.setScalar(S);
+      const pivot = new THREE.Group();
+      pivot.position.set(s * 0.98, 0.325 * S, z);
+      pivot.add(wheel);
+      model.add(pivot);
+      vis.wheels.push(wheel);
+      if (z < 0) vis.pivots.push(pivot);
+      const fender = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.92), M.navy);
+      fender.position.set(s * 1.0, 0.325 * S * 2 + 0.03, z); fender.castShadow = true; model.add(fender);
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.032, 0.94), M.coralDark);
+      lip.position.set(s * 1.005, 0.325 * S * 2 + 0.075, z); model.add(lip);
+    }
+    makeStrut(model, [s * 0.62, 0.95, 0.42], [s * 0.95, 0.5, 0.74], 0.05, M.steel);
+    makeStrut(model, [s * 0.62, 0.95, -0.42], [s * 0.95, 0.5, -0.74], 0.05, M.steel);
+  }
+
+  // headlights on the top plate front edge
+  const glowTex = makeGlowTexture();
+  for (const s of [-1, 1]) {
+    const lens = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.065, 0.035), M.glow);
+    lens.position.set(s * 0.5, 1.06, -0.56); model.add(lens);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffd9a0, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false }));
+    glow.position.set(s * 0.5, 1.06, -0.6); glow.scale.set(0.56, 0.56, 1); model.add(glow);
+  }
+
+  // bolts around the top plate
+  const boltPositions = [];
+  for (const s of [-1, 1]) {
+    for (const z of [-0.32, 0.2, 0.72]) boltPositions.push({ x: s * 0.66, y: 1.266, z });
+  }
+  const bolts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.036, 0.036, 0.032, 6), M.bolt, boltPositions.length);
+  boltPositions.forEach((b, i) => {
+    DUMMY.position.set(b.x, b.y, b.z);
+    DUMMY.rotation.set(0, 0, 0);
+    DUMMY.scale.set(1, 1, 1);
+    DUMMY.updateMatrix();
+    bolts.setMatrixAt(i, DUMMY.matrix);
+  });
+  bolts.frustumCulled = false;
+  model.add(bolts);
+
+  addDecals(model, D, { top: [1.266, 0.2, 1.0, 1.16], side: [0.996, 0.82, 0.04, 1.36, 0.22] });
+  addScratches(model, [
+    [-0.42, 1.27, -0.05, 0.2, 0.22], [0.4, 1.27, 0.55, -0.3, 0.18],
+    [0.2, 1.268, -0.35, 0.12, 0.24], [-0.55, 0.75, -1.24, 0.1, 0.2]
+  ]);
+}
+
+function buildFighterVisual(f) {
+  const D = f.def;
+  const M = makeRobotMats(D.accent);
+  const root = new THREE.Group();
+  const lean = new THREE.Group();
+  lean.position.y = 0.55; // lean around the centre of mass
+  const model = new THREE.Group();
+  model.position.y = -0.55;
+  lean.add(model);
+  root.add(lean);
+  root.position.set(f.x, 0, f.z);
+  root.rotation.y = f.yaw;
+  scene.add(root);
+  const vis = { root, lean, model, wheels: [], pivots: [], drum: null, hammer: null };
+  if (D.id === 'lancer') addLancerBody(model, M, vis, D);
+  else if (D.id === 'bulwark') addBulwarkBody(model, M, vis, D);
+  else addGyroBody(model, M, vis, D);
+  return vis;
+}
+
+function disposeFighter(f) {
+  const vis = f.vis;
+  if (!vis) return;
+  scene.remove(vis.root);
+  const seenGeo = new Set(), seenMat = new Set();
+  vis.root.traverse((o) => {
+    if (o.geometry && !seenGeo.has(o.geometry)) { seenGeo.add(o.geometry); o.geometry.dispose(); }
+    if (o.material) {
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) {
+        if (seenMat.has(m)) continue;
+        seenMat.add(m);
+        if (m.map) m.map.dispose();
+        m.dispose();
+      }
+    }
+  });
+  f.vis = null;
+}
+
+function updateFighterVisual(f, dt, alpha) {
+  const vis = f.vis;
+  if (!vis) return;
+  const D = f.def, W = D.weapon;
+  const x = lerp(f.prevX, f.x, alpha);
+  const y = lerp(f.prevY, f.y, alpha);
+  const z = lerp(f.prevZ, f.z, alpha);
+  const yaw = f.prevYaw + wrapAngle(f.yaw - f.prevYaw) * alpha;
+  vis.root.position.set(x, y, z);
+  vis.root.rotation.y = yaw;
+
+  const speedNorm = clamp(Math.abs(f.vF) / f.topSpeed, 0, 1);
+  let rollT, pitchT;
+  if (f.fall.active) {
+    rollT = Math.sin(state.time * 7.5 + f.index) * 0.16;
+    pitchT = Math.cos(state.time * 5.2 + f.index) * 0.12;
+  } else {
+    rollT = clamp(-f.yawVel * speedNorm * D.leanRoll + f.vR * 0.013, -0.12, 0.12);
+    pitchT = clamp(f.lastLongAcc * D.leanPitch, -0.09, 0.09);
+    if (f.atk.active) {
+      const t = f.atk.t;
+      if (t < W.windup) pitchT -= 0.035;                  // wind up: nose lifts
+      else if (t < W.windup + W.active) pitchT += 0.05;    // strike: nose dips
+    }
+  }
+  f.leanRoll += (rollT - f.leanRoll) * damp(8, dt);
+  f.leanPitch += (pitchT - f.leanPitch) * damp(7, dt);
+  vis.lean.rotation.z = f.leanRoll;
+  vis.lean.rotation.x = f.leanPitch;
 
   // Wheels roll with forward speed. Forward is -Z, so a positive forward
   // speed spins them around -X.
-  const roll = (robot.vF / R.wheelRadius) * dt;
-  for (const w of wheelSpins) w.rotation.x -= roll;
+  const roll = (f.vF / D.wheelRadius) * dt;
+  for (const w of vis.wheels) w.rotation.x -= roll;
 
-  const steerAngle = -robot.steer * R.maxSteerVisual;
-  for (const p of frontPivots) p.rotation.y += (steerAngle - p.rotation.y) * damp(12, dt);
+  const steerAngle = -f.steer * D.maxSteerVisual;
+  for (const p of vis.pivots) p.rotation.y += (steerAngle - p.rotation.y) * damp(12, dt);
 
-  if (drumSpin) drumSpin.rotation.x += dt * (R.drumIdleSpin + speedNorm * 4.5);
+  if (vis.drum) {
+    const boost = f.atk.active ? 30 : 0;
+    vis.drum.rotation.x += dt * (D.drumIdleSpin + speedNorm * 4.5 + boost);
+  }
+  if (vis.hammer) {
+    let target = 0.95, rate = 8;
+    if (f.atk.active) {
+      const t = f.atk.t;
+      if (t < W.windup) { target = 1.32; rate = 10; }
+      else if (t < W.windup + W.active) { target = -0.55; rate = 34; }
+      else { target = 0.95; rate = 7; }
+    }
+    vis.hammer.rotation.x += (target - vis.hammer.rotation.x) * damp(rate, dt);
+  }
 }
 
 // ============================================================================
-// COMBAT — Phase 2 places weapons, damage and the battle HUD in this section.
-// Phase 1 is a drive test only, so no robot can take damage yet.
+// COMBAT — weapons, damage, knockback, knockouts and round results.
+// Every weapon swings the same way: windup, active window, recovery. During
+// the active window the weapon hits any rival inside its reach and front arc.
 // ============================================================================
+function isBattle() { return state.mode === 'cpu' || state.mode === 'versus'; }
+function otherOf(f) { return fighters[f.index === 0 ? 1 : 0] || null; }
+
+function tryAttack(f) {
+  if (!f || state.phase !== 'drive' || state.paused || state.roundOver) return false;
+  if (!f.alive || f.fall.active || !f.vis) return false;
+  const a = f.atk, W = f.def.weapon;
+  if (a.active || a.cd > 0) return false;
+  a.active = true; a.t = 0; a.hit = 0;
+  a.cd = W.cooldown;
+  // The weapon lunges the robot forward along its nose.
+  const Fx = -Math.sin(f.yaw), Fz = -Math.cos(f.yaw);
+  f.vx += Fx * W.lunge;
+  f.vz += Fz * W.lunge;
+  f.leanPitch = clamp(f.leanPitch - 0.045, -0.12, 0.12);
+  AUDIO.attack(W.type);
+  return true;
+}
+
+function updateAttack(f, dt) {
+  const a = f.atk, W = f.def.weapon;
+  if (a.cd > 0) a.cd = Math.max(0, a.cd - dt);
+  if (!a.active) return;
+  a.t += dt;
+  const t0 = W.windup, t1 = W.windup + W.active;
+  if (a.t >= t0 && a.t <= t1) {
+    for (const g of fighters) {
+      if (g === f || !g.alive || g.fall.active) continue;
+      if (a.hit & (1 << g.index)) continue;
+      const dx = g.x - f.x, dz = g.z - f.z;
+      const dist = Math.hypot(dx, dz) || 0.001;
+      if (dist > W.reach + g.boundR * 0.55) continue;
+      const Fx = -Math.sin(f.yaw), Fz = -Math.cos(f.yaw);
+      const facing = (dx * Fx + dz * Fz) / dist;
+      if (facing < Math.cos(W.arc)) continue;
+      a.hit |= (1 << g.index);
+      applyHit(f, g, W, dx / dist, dz / dist);
+    }
+  }
+  if (a.t >= t1 + W.recover) a.active = false;
+}
+
+function applyHit(att, vic, W, nx, nz) {
+  const C = CONFIG.COMBAT;
+  if (!vic.alive || state.roundOver) return;
+  const scale = clamp(att.mass / vic.mass, C.knockScaleMin, C.knockScaleMax);
+  const dmg = Math.max(1, Math.round(W.damage * scale));
+  vic.hp = Math.max(0, vic.hp - dmg);
+  // Knock the rival away along the hit line. The attacker takes a small recoil.
+  vic.vx += nx * W.knock * scale;
+  vic.vz += nz * W.knock * scale;
+  vic.yawVel += (Math.random() < 0.5 ? -1 : 1) * (C.spinKnock + W.knock * 0.28);
+  att.vx -= nx * W.knock * C.selfKnock;
+  att.vz -= nz * W.knock * C.selfKnock;
+
+  const hx = vic.x - nx * vic.def.halfL * 0.55, hz = vic.z - nz * vic.def.halfL * 0.55;
+  FX.burst(hx, 0.72, hz, 30, ['#FFB84A', '#FF6B5E', '#F4F1EA', '#3ED6E0'], 0.8, 2.2, 7.5, 0.5, 0.02);
+  FX.addRing(hx, 0.04, hz, 0.35, W.damage > 20 ? 2.6 : 1.9, 0.34, 0xffb84a);
+  cameraRig.shake = Math.max(cameraRig.shake, W.shake * (vic === robot ? 1.3 : 0.95));
+  AUDIO.hit(clamp(dmg / 24, 0.25, 1));
+
+  if (vic.hp <= 0) knockOut(vic, att);
+}
+
+function knockOut(vic, by) {
+  if (!vic.alive || state.roundOver) return;
+  vic.alive = false;
+  if (vic.vis) vic.vis.root.visible = false;
+  FX.burst(vic.x, 0.8, vic.z, 70, ['#FFB84A', '#FF6B5E', '#F4F1EA', '#3ED6E0'], 0.9, 2.5, 9.0, 0.9, 0.02);
+  FX.addRing(vic.x, 0.05, vic.z, 0.5, 4.2, 0.55, 0xffb84a);
+  FX.addRing(vic.x, 0.06, vic.z, 0.3, 3.0, 0.75, 0xff6b5e, 0.1);
+  cameraRig.shake = Math.max(cameraRig.shake, 0.5);
+  AUDIO.hit(1);
+  AUDIO.impact(1);
+  UI.showToast(vic.def.name + ' IS DOWN', 1200);
+  endRound(by || otherOf(vic), vic.def.name + ' is down');
+}
+
+function endRound(winner, why) {
+  if (!isBattle() || state.roundOver) return;
+  state.roundOver = true;
+  state.winnerIndex = winner ? winner.index : -1;
+  state.roundTimer = CONFIG.COMBAT.roundDelay;
+  state.roundWhy = why || '';
+  state.resultShown = false;
+  cameraRig.shake = Math.max(cameraRig.shake, 0.22);
+}
 
 // ============================================================================
-// AI — Phase 3 places the computer opponent in this section.
-// Phase 1 has one robot and no opponent.
+// AI — computer rival. It steers toward the player, keeps clear of open
+// edges and crates, and fires its weapon when the player is in reach.
 // ============================================================================
+const AI = {
+  think(f, dt) {
+    const target = otherOf(f);
+    const D = f.def, W = D.weapon;
+    if (!target || !target.alive || target.fall.active) return { throttle: 0, steer: 0 };
+    const A = CONFIG.AI;
+    f.aiDelay = Math.max(0, f.aiDelay - dt);
+
+    const dx = target.x - f.x, dz = target.z - f.z;
+    const dist = Math.hypot(dx, dz) || 0.001;
+    const diff = wrapAngle(Math.atan2(-dx, -dz) - f.yaw);
+    let steer = clamp(-diff * A.turnGain, -1, 1);
+    let throttle = 0.95;
+    if (Math.abs(diff) > 1.0) throttle = 0.3;
+    else if (dist < 1.9) throttle = 0.45;
+
+    // Look ahead along the nose and turn away from open edges.
+    const Fx = -Math.sin(f.yaw), Fz = -Math.cos(f.yaw);
+    const ax = f.x + Fx * A.edgeLook, az = f.z + Fz * A.edgeLook;
+    if (isOutsideArena(ax, az)) {
+      const back = Math.atan2(f.x, f.z); // yaw that heads back toward the centre
+      steer = clamp(-wrapAngle(back - f.yaw) * 2.8, -1, 1);
+      throttle = 0.7;
+    } else {
+      // Drift around crates instead of grinding into them.
+      for (const c of ARENA.colliders.crates) {
+        if (Math.abs(ax - c.x) < c.hx + A.crateLook && Math.abs(az - c.z) < c.hz + A.crateLook) {
+          const side = (dx * Fz - dz * Fx) >= 0 ? 1 : -1;
+          steer = clamp(side * 0.9, -1, 1);
+          throttle = 0.55;
+          break;
+        }
+      }
+    }
+    // Small wobble so the rival does not feel like a machine.
+    steer = clamp(steer + Math.sin(state.time * 1.7 + f.index * 2.1) * A.steerWobble, -1, 1);
+
+    // Fire when the player sits inside the weapon arc.
+    if (!f.atk.active && f.atk.cd <= 0) {
+      const facing = (dx * Fx + dz * Fz) / dist;
+      if (dist < W.reach + target.boundR * 0.45 && facing > Math.cos(W.arc + 0.3)) {
+        if (f.aiDelay <= 0) {
+          f.aiDelay = A.attackDelay + rand(0, 0.12);
+          tryAttack(f);
+        }
+      }
+    }
+    return { throttle: clamp(throttle, -1, 1), steer };
+  }
+};
 
 // ============================================================================
 // ARENAS — night shipyard build. Drydock arena, cranes, crowd, floodlights.
@@ -2378,6 +3086,7 @@ function animateWorld(dt) {
 
 // ============================================================================
 // CAMERA — chase, high overview and side views. Smooth follow, no wall clipping.
+// In 2-player mode the high view frames both robots and zooms to fit.
 // ============================================================================
 const cameraRig = {
   yaw: CONFIG.ARENA.spawn.yaw,
@@ -2400,7 +3109,19 @@ function updateCamera(dt, alpha) {
 
   let desiredX, desiredY, desiredZ, lookX, lookY, lookZ;
 
-  if (mode === 'chase') {
+  if (state.mode === 'versus' && mode === 'high' && fighters.length > 1) {
+    const a = fighters[0], b = fighters[1];
+    const mx = (a.x + b.x) * 0.5, mz = (a.z + b.z) * 0.5;
+    const sep = Math.hypot(a.x - b.x, a.z - b.z);
+    const zoom = clamp(sep * C.versus.zoom, 0, 7);
+    cameraRig.yaw = 0;
+    desiredX = mx;
+    desiredY = C.versus.height + zoom;
+    desiredZ = mz + C.versus.back + zoom * 0.7;
+    lookX = mx;
+    lookY = C.versus.lookHeight;
+    lookZ = mz - 0.4;
+  } else if (mode === 'chase') {
     cameraRig.yaw = cameraRig.snap ? yaw : dampAngle(cameraRig.yaw, yaw, cfg.yawLag, dt);
     const bx = Math.sin(cameraRig.yaw), bz = Math.cos(cameraRig.yaw);
     desiredX = px + bx * cfg.distance;
@@ -2479,7 +3200,7 @@ function setCameraMode(mode, opts = {}) {
 }
 
 function cycleCamera() {
-  if (state.phase === 'loading') return;
+  if (state.phase === 'loading' || state.phase === 'menu') return;
   const modes = CONFIG.CAMERA.modes;
   const i = modes.indexOf(state.cameraMode);
   setCameraMode(modes[(i + 1) % modes.length], { sound: true });
@@ -2702,8 +3423,8 @@ const FX = {
 };
 
 function emitDriveFX(dt) {
-  if (state.fall.active) return;
-  const R = CONFIG.ROBOT, F = CONFIG.FX;
+  if (!robot || robot.fall.active) return;
+  const R = robot.def, F = CONFIG.FX;
   const speed = Math.hypot(robot.vx, robot.vz);
   const slip = Math.abs(robot.vR);
   const sy = Math.sin(robot.yaw), cy = Math.cos(robot.yaw);
@@ -2813,7 +3534,7 @@ const AUDIO = {
   update(dt, speedNorm, throttle) {
     if (!this.ctx || !this.motGain) return;
     const ctx = this.ctx, t = ctx.currentTime, A = CONFIG.AUDIO;
-    const live = state.phase === 'drive' && !state.paused && !state.fall.active;
+    const live = state.phase === 'drive' && !state.paused && robot && robot.alive && !robot.fall.active && !state.roundOver;
     const thr = Math.min(1, Math.abs(throttle));
     const target = live ? (A.motorIdleGain + speedNorm * A.motorSpeedGain + thr * A.motorThrottleGain) : 0;
     this.motGain.gain.setTargetAtTime(target, t, 0.07);
@@ -2883,8 +3604,62 @@ const AUDIO = {
 };
 
 // ============================================================================
-// UI — toast, pause overlay, HUD readouts and button wiring.
+// UI — weapon sounds, menu, robot select, HUD readouts, pause and results.
 // ============================================================================
+AUDIO.attack = function (type) {
+  if (!this.ctx) return;
+  const ctx = this.ctx, t = ctx.currentTime, A = CONFIG.AUDIO;
+  const osc = ctx.createOscillator();
+  osc.type = type === 'hammer' ? 'sawtooth' : (type === 'lance' ? 'square' : 'triangle');
+  const f0 = type === 'hammer' ? 150 : (type === 'lance' ? 240 : 320);
+  const f1 = type === 'hammer' ? 60 : (type === 'lance' ? 880 : 140);
+  osc.frequency.setValueAtTime(f0, t);
+  osc.frequency.exponentialRampToValueAtTime(f1, t + 0.22);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(A.attackGain * 0.6, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+  osc.connect(g); g.connect(this.master);
+  osc.start(t); osc.stop(t + 0.26);
+  if (this.noiseBuf) {
+    const src = ctx.createBufferSource(); src.buffer = this.noiseBuf;
+    const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.Q.value = 1.2;
+    flt.frequency.setValueAtTime(900, t); flt.frequency.exponentialRampToValueAtTime(2600, t + 0.16);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.exponentialRampToValueAtTime(A.attackGain, t + 0.03);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    src.connect(flt); flt.connect(ng); ng.connect(this.master);
+    src.start(t); src.stop(t + 0.22);
+  }
+};
+
+AUDIO.hit = function (strength) {
+  if (!this.ctx) return;
+  const ctx = this.ctx, t = ctx.currentTime, A = CONFIG.AUDIO;
+  const s = clamp(strength, 0.1, 1);
+  const osc = ctx.createOscillator();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(420, t);
+  osc.frequency.exponentialRampToValueAtTime(90, t + 0.16);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(A.hitGain * s, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+  osc.connect(g); g.connect(this.master);
+  osc.start(t); osc.stop(t + 0.26);
+  if (this.noiseBuf) {
+    const src = ctx.createBufferSource(); src.buffer = this.noiseBuf;
+    const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 2400; flt.Q.value = 0.8;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.exponentialRampToValueAtTime(A.hitGain * s * 0.8, t + 0.006);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    src.connect(flt); flt.connect(ng); ng.connect(this.master);
+    src.start(t); src.stop(t + 0.18);
+  }
+};
+
 const UI = {
   showToast(text, ms = CONFIG.UI.toastMs) {
     dom.toast.textContent = text;
@@ -2899,20 +3674,220 @@ function bindUI() {
   dom.pauseBtn.addEventListener('click', () => togglePause());
   dom.resumeBtn.addEventListener('click', () => { setPaused(false); AUDIO.click(); });
   dom.restartBtn.addEventListener('click', () => {
-    resetRobot();
     setPaused(false);
+    startMatch(state.setup);
     AUDIO.click();
-    UI.showToast('GYRO RESET · DRIVE TEST', 1300);
+    UI.showToast(isBattle() ? 'ROUND RESET' : 'DRIVE TEST RESET', 1200);
   });
-  dom.pauseCamBtn.addEventListener('click', () => {
-    const modes = CONFIG.CAMERA.modes;
-    const i = modes.indexOf(state.cameraMode);
-    setCameraMode(modes[(i + 1) % modes.length], { sound: true });
+  dom.pauseMenuBtn.addEventListener('click', () => { AUDIO.click(); openMenu(); });
+  dom.pauseCamBtn.addEventListener('click', () => cycleCamera());
+  dom.menuStart.addEventListener('click', () => startFromMenu());
+  dom.rematchBtn.addEventListener('click', () => { AUDIO.click(); startMatch(state.setup); });
+  dom.changeBtn.addEventListener('click', () => { AUDIO.click(); openMenu(); });
+}
+
+function cardHtml(id, D) {
+  return '<button class="pick-card" type="button" data-id="' + id + '" style="--accent:' + D.accent + '">' +
+    '<span class="pc-name">' + D.name + '</span>' +
+    '<span class="pc-cls">' + D.cls + '</span>' +
+    '<span class="pc-stats"><span>SPD <b>' + D.speedKmh + '</b></span><span>HP <b>' + D.hp + '</b></span><span>DMG <b>' + D.weapon.damage + '</b></span></span>' +
+    '</button>';
+}
+
+function buildMenuUI() {
+  let modeHtml = '';
+  for (const id of Object.keys(CONFIG.MODES)) {
+    const M = CONFIG.MODES[id];
+    modeHtml += '<button class="mode-btn" type="button" data-mode="' + id + '"><b>' + M.label + '</b><small>' + M.sub + '</small></button>';
+  }
+  dom.modeRow.innerHTML = modeHtml;
+  let p1 = '', p2 = '';
+  for (const id of Object.keys(CONFIG.ROBOTS)) {
+    p1 += cardHtml(id, CONFIG.ROBOTS[id]);
+    p2 += cardHtml(id, CONFIG.ROBOTS[id]);
+  }
+  dom.pickP1.innerHTML = p1;
+  dom.pickP2.innerHTML = p2;
+
+  dom.modeRow.querySelectorAll('.mode-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.menu.mode = b.dataset.mode;
+      AUDIO.click();
+      refreshMenu(true);
+    });
   });
+  const pickHandler = (slot) => (e) => {
+    const card = e.target.closest('.pick-card');
+    if (!card) return;
+    state.menu[slot] = card.dataset.id;
+    AUDIO.click();
+    refreshMenu(true);
+  };
+  dom.pickP1.addEventListener('click', pickHandler('p1'));
+  dom.pickP2.addEventListener('click', pickHandler('p2'));
+}
+
+function normalizeMenu(m) {
+  const out = { mode: 'drive', p1: 'gyro', p2: 'lancer' };
+  if (m && typeof m === 'object') {
+    if (CONFIG.MODES[m.mode]) out.mode = m.mode;
+    if (CONFIG.ROBOTS[m.p1]) out.p1 = m.p1;
+    if (CONFIG.ROBOTS[m.p2]) out.p2 = m.p2;
+  }
+  return out;
+}
+
+function refreshMenu(rebuildPreview) {
+  const m = state.menu;
+  const mode = CONFIG.MODES[m.mode];
+  dom.modeRow.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('sel', b.dataset.mode === m.mode));
+  dom.pickP1.querySelectorAll('.pick-card').forEach((c) => c.classList.toggle('sel', c.dataset.id === m.p1));
+  dom.pickP2.querySelectorAll('.pick-card').forEach((c) => c.classList.toggle('sel', c.dataset.id === m.p2));
+  dom.colP2.classList.toggle('dim', !mode.battle);
+  dom.titleP1.textContent = m.mode === 'versus' ? 'PLAYER 1' : 'YOUR ROBOT';
+  dom.titleP2.textContent = m.mode === 'versus' ? 'PLAYER 2' : (m.mode === 'cpu' ? 'CPU RIVAL' : 'RIVAL');
+  dom.menuNote.textContent = mode.battle
+    ? (m.mode === 'versus' && isTouch ? 'P1 JOY + ATK · P2 PAD' : mode.sub)
+    : 'Practice driving. The attack button still works.';
+  if (rebuildPreview && state.phase === 'menu') startMatch(state.menu, true);
+}
+
+function clearFighters() {
+  for (const f of fighters) disposeFighter(f);
+  fighters.length = 0;
+  robot = null;
+}
+
+function setHintText(mode) {
+  dom.hint.innerHTML = isTouch
+    ? (mode === 'versus' ? 'P1 LEFT JOY + <b>ATK</b> · P2 PAD' : 'LEFT THUMB <b>DRIVE</b> · RIGHT THUMB <b>ATTACK</b>')
+    : (mode === 'versus' ? 'P1 <b>WASD + F</b> · P2 <b>ARROWS + ENTER</b> · C VIEW' : 'W A S D <b>DRIVE</b> · SPACE <b>ATTACK</b> · C <b>VIEW</b> · ESC <b>PAUSE</b>');
+}
+
+function startMatch(setup, preview = false) {
+  const m = normalizeMenu(setup);
+  state.setup = m;
+  state.mode = m.mode;
+  state.paused = false;
+  state.roundOver = false;
+  state.resultShown = false;
+  state.roundTimer = 0;
+  state.winnerIndex = -1;
+  state.roundWhy = '';
+  state.lastSpeedShown = -1;
+  state.lastDriveShown = '';
+  state.lastCd = -1;
+  state.lastReady = false;
+
+  clearFighters();
+  clearKeys(); releaseJoy(); releasePad();
+
+  const battle = CONFIG.MODES[m.mode].battle;
+  if (battle) {
+    fighters.push(makeFighter(m.p1, 0, { x: -3.4, z: 4.4, yaw: -Math.PI / 2 }, 'p1'));
+    fighters.push(makeFighter(m.p2, 1, { x: 3.4, z: 4.4, yaw: Math.PI / 2 }, m.mode === 'versus' ? 'p2' : 'ai'));
+  } else {
+    fighters.push(makeFighter(m.p1, 0, CONFIG.ARENA.spawn, 'p1'));
+  }
+  robot = fighters[0];
+  for (const f of fighters) f.vis = buildFighterVisual(f);
+
+  state.phase = preview ? 'menu' : 'drive';
+  state.accumulator = 0;
+  state.lastFrame = performance.now();
+  cameraRig.snap = true;
+
+  dom.hud.className = 'hud ' + (preview ? 'off' : 'mode-' + m.mode + (isTouch ? ' touch' : ''));
+  dom.brandSub.textContent = robot.def.name + ' · ' + robot.def.mass + ' KG · DRYDOCK';
+  dom.speedLabel.textContent = robot.def.name + ' DRIVE';
+  dom.attackLabel.textContent = robot.def.weapon.label;
+  dom.restartBtn.textContent = battle ? 'RESTART ROUND' : 'RESTART ROBOT';
+  dom.pauseEyebrow.textContent = battle ? 'MATCH PAUSED' : 'DRIVE TEST PAUSED';
+  dom.pauseCopy.textContent = battle
+    ? 'Boltbrawl is on hold. Pick up the fight when you are ready.'
+    : robot.def.name + ' is holding position on the drydock. Resume the drive test when you are ready.';
+  if (battle) {
+    dom.p1Name.textContent = fighters[0].def.name;
+    dom.p2Name.textContent = fighters[1].def.name;
+  }
+  drawHpHud(true);
+
+  dom.resultOverlay.classList.remove('open');
+  dom.resultOverlay.setAttribute('aria-hidden', 'true');
+  dom.pauseOverlay.classList.remove('open');
+  dom.pauseOverlay.setAttribute('aria-hidden', 'true');
+  dom.pauseBtn.setAttribute('aria-pressed', 'false');
+
+  if (preview) {
+    dom.menuOverlay.classList.add('open');
+    dom.menuOverlay.setAttribute('aria-hidden', 'false');
+    refreshMenu(false);
+    setCameraMode('chase', { snap: true, silent: true });
+    cameraRig.snap = true;
+    return;
+  }
+
+  dom.menuOverlay.classList.remove('open');
+  dom.menuOverlay.setAttribute('aria-hidden', 'true');
+  if (m.mode === 'versus') setCameraMode('high', { snap: true, silent: true });
+  else setCameraMode(SAVE.data.cameraMode, { snap: true, silent: true });
+  cameraRig.snap = true;
+  setHintText(m.mode);
+  UI.showToast(battle ? 'FIGHT' : robot.def.name + ' · DRIVE TEST', 1200);
+}
+
+function openMenu() {
+  state.menu = normalizeMenu(state.setup);
+  clearKeys(); releaseJoy(); releasePad();
+  startMatch(state.menu, true);
+  dom.hud.className = 'hud off';
+  dom.menuOverlay.classList.add('open');
+  dom.menuOverlay.setAttribute('aria-hidden', 'false');
+  refreshMenu(false);
+}
+
+function startFromMenu() {
+  const m = normalizeMenu(state.menu);
+  SAVE.data.menu = m;
+  SAVE.save();
+  AUDIO.unlock();
+  AUDIO.click();
+  startMatch(m);
+}
+
+function showResult() {
+  state.resultShown = true;
+  const w = state.winnerIndex >= 0 ? fighters[state.winnerIndex] : null;
+  const l = w ? fighters[1 - w.index] : null;
+  let a = 'DRAW', b = '';
+  if (w) {
+    if (state.mode === 'cpu') { a = w.index === 0 ? 'YOU' : 'CPU'; b = w.index === 0 ? 'WIN' : 'WINS'; }
+    else { a = w.index === 0 ? 'PLAYER 1' : 'PLAYER 2'; b = 'WINS'; }
+  }
+  dom.resultTitle.innerHTML = b ? a + ' <span>' + b + '</span>' : a;
+  dom.resultCopy.textContent = w && l
+    ? w.def.name + ' takes the round. ' + state.roundWhy + '.'
+    : 'Both robots are out of the fight.';
+  dom.resultOverlay.classList.add('open');
+  dom.resultOverlay.setAttribute('aria-hidden', 'false');
+}
+
+function drawHpHud(force) {
+  if (!isBattle()) return;
+  for (const f of fighters) {
+    const pct = Math.round(clamp(f.hp / f.maxHp, 0, 1) * 100);
+    if (!force && pct === f.hpShown) continue;
+    f.hpShown = pct;
+    const bar = f.index === 0 ? dom.p1Hp : dom.p2Hp;
+    const num = f.index === 0 ? dom.p1HpNum : dom.p2HpNum;
+    bar.style.width = pct + '%';
+    num.textContent = String(Math.max(0, Math.round(f.hp)));
+  }
 }
 
 function setPaused(paused) {
-  if (state.phase === 'loading') return;
+  if (state.phase !== 'drive') return;
+  if (paused && state.roundOver) return;
   if (paused === state.paused) return;
   state.paused = paused;
   dom.pauseOverlay.classList.toggle('open', paused);
@@ -2920,19 +3895,17 @@ function setPaused(paused) {
   dom.pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
   state.accumulator = 0;
   state.lastFrame = performance.now();
-  if (paused) {
-    clearKeys();
-    releaseJoy();
-  }
+  if (paused) { clearKeys(); releaseJoy(); releasePad(); }
 }
 
 function togglePause() {
-  if (state.phase === 'loading') return;
+  if (state.phase !== 'drive' || state.roundOver) return;
   setPaused(!state.paused);
   AUDIO.click();
 }
 
 function updateHUD() {
+  if (!robot) return;
   const speedKmh = Math.min(99, Math.hypot(robot.vx, robot.vz) * 3.6);
   const shown = Math.round(speedKmh);
   if (shown !== state.lastSpeedShown) {
@@ -2941,20 +3914,35 @@ function updateHUD() {
     dom.speedFill.style.width = clamp((speedKmh / CONFIG.UI.speedKmhMax) * 100, 0, 100).toFixed(1) + '%';
   }
   let drive = 'IDLE';
-  if (state.fall.active) drive = 'OVERBOARD';
+  if (!robot.alive) drive = 'WRECK';
+  else if (robot.fall.active) drive = 'OVERBOARD';
+  else if (state.roundOver) drive = 'ROUND OVER';
   else if (Math.abs(robot.vF) > 0.2) drive = robot.vF < 0 ? 'REVERSE' : 'DRIVE';
   else if (Math.abs(robot.throttle) > 0.08) drive = 'DRIVE';
   if (drive !== state.lastDriveShown) {
     state.lastDriveShown = drive;
     dom.driveMode.textContent = drive;
   }
+  // Attack button cooldown ring.
+  const a = robot.atk, W = robot.def.weapon;
+  const frac = a.cd > 0 ? clamp(a.cd / W.cooldown, 0, 1) : 0;
+  if (Math.abs(frac - state.lastCd) > 0.012) {
+    state.lastCd = frac;
+    dom.attackBtn.style.setProperty('--cd', frac.toFixed(2));
+  }
+  const ready = a.cd <= 0 && state.phase === 'drive' && !state.paused && !state.roundOver && robot.alive;
+  if (ready !== state.lastReady) {
+    state.lastReady = ready;
+    dom.attackBtn.classList.toggle('ready', ready);
+  }
+  if (isBattle()) drawHpHud(false);
 }
 
 // ============================================================================
 // SAVE — tiny versioned localStorage record. Bad or old data is ignored safely.
 // ============================================================================
 const SAVE = {
-  data: { version: CONFIG.SAVE.version, cameraMode: 'chase' },
+  data: { version: CONFIG.SAVE.version, cameraMode: 'chase', menu: { mode: 'drive', p1: 'gyro', p2: 'lancer' } },
   load() {
     try {
       const raw = localStorage.getItem(CONFIG.SAVE.key);
@@ -2963,11 +3951,12 @@ const SAVE = {
       if (!obj || typeof obj !== 'object') return;
       if (obj.version !== CONFIG.SAVE.version) return;
       if (CONFIG.CAMERA.modes.includes(obj.cameraMode)) this.data.cameraMode = obj.cameraMode;
+      if (obj.menu && typeof obj.menu === 'object') this.data.menu = normalizeMenu(obj.menu);
     } catch (_) { /* private mode or bad JSON: start fresh */ }
   },
   save() {
     try {
-      localStorage.setItem(CONFIG.SAVE.key, JSON.stringify({ version: CONFIG.SAVE.version, cameraMode: this.data.cameraMode }));
+      localStorage.setItem(CONFIG.SAVE.key, JSON.stringify({ version: CONFIG.SAVE.version, cameraMode: this.data.cameraMode, menu: this.data.menu }));
     } catch (_) { /* storage may be blocked */ }
   }
 };
@@ -2983,28 +3972,36 @@ function frame(now) {
   state.time += dt;
 
   if (state.phase === 'drive' && !state.paused) {
-    state.accumulator += dt;
-    let steps = 0;
-    const step = CONFIG.PHYSICS.step;
-    while (state.accumulator >= step && steps < CONFIG.PHYSICS.maxSteps) {
-      stepPhysics(step);
-      state.accumulator -= step;
-      steps++;
+    if (!state.roundOver) {
+      state.accumulator += dt;
+      let steps = 0;
+      const step = CONFIG.PHYSICS.step;
+      while (state.accumulator >= step && steps < CONFIG.PHYSICS.maxSteps) {
+        stepPhysics(step);
+        state.accumulator -= step;
+        steps++;
+      }
+      if (steps === CONFIG.PHYSICS.maxSteps) state.accumulator = 0;
+    } else {
+      state.accumulator = 0;
+      if (!state.resultShown) {
+        state.roundTimer -= dt;
+        if (state.roundTimer <= 0) showResult();
+      }
     }
-    if (steps === CONFIG.PHYSICS.maxSteps) state.accumulator = 0;
   } else {
     state.accumulator = 0;
   }
 
-  const alpha = state.paused ? 1 : clamp(state.accumulator / CONFIG.PHYSICS.step, 0, 1);
-  updateRobotVisual(dt, alpha);
+  const alpha = (state.paused || state.roundOver || state.phase !== 'drive') ? 1 : clamp(state.accumulator / CONFIG.PHYSICS.step, 0, 1);
+  for (const f of fighters) updateFighterVisual(f, dt, alpha);
   updateCamera(dt, alpha);
   FX.update(dt);
   animateWorld(dt);
   updateHUD();
 
-  const speedNorm = clamp(Math.hypot(robot.vx, robot.vz) / TOP_SPEED, 0, 1);
-  AUDIO.update(dt, speedNorm, robot.throttle);
+  const speedNorm = robot ? clamp(Math.hypot(robot.vx, robot.vz) / robot.topSpeed, 0, 1) : 0;
+  AUDIO.update(dt, speedNorm, robot ? robot.throttle : 0);
 
   renderer.render(scene, camera);
   state.frame++;
@@ -3016,22 +4013,25 @@ function boot() {
 
   setupRenderer();
   buildWorld();
-  buildRobot();
   FX.init();
   bindInput();
+  buildMenuUI();
   bindUI();
   SAVE.load();
+  state.menu = normalizeMenu(SAVE.data.menu);
   setCameraMode(SAVE.data.cameraMode, { snap: true, silent: true });
-  resetRobot();
+  startMatch(state.menu, true);
 
-  state.phase = 'drive';
   state.lastFrame = performance.now();
   requestAnimationFrame(frame);
 
   // Small debug handle for automated checks; not used by gameplay.
   window.__BB = {
-    CONFIG, state, robot, input, cameraRig, robotRoot, camera: () => camera, renderer: () => renderer, scene: () => scene,
-    resetRobot, setCameraMode, cycleCamera, setPaused, togglePause, stepPhysics, FX, SAVE, AUDIO
+    CONFIG, state, input, cameraRig, camera: () => camera, renderer: () => renderer, scene: () => scene,
+    fighters, AI, tryAttack, startMatch, openMenu, startFromMenu, showResult, respawnFighter, updateHUD,
+    resetRobot: () => startMatch(state.setup),
+    setCameraMode, cycleCamera, setPaused, togglePause, stepPhysics, FX, SAVE, AUDIO,
+    get robot() { return robot; }
   };
 
   setTimeout(() => {
