@@ -1,0 +1,30 @@
+name: Publish BOLTBRAWL page
+
+on:
+  push:
+    paths:
+      - '.boltbrawl-parts/READY.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join parts into index.html
+        run: |
+          cat .boltbrawl-parts/part-*.txt > index.html
+          test "$(wc -c < index.html)" -gt 130000
+          wc -c index.html
+      - name: Remove old Clankdown files and parts
+        run: |
+          git rm -q -r --ignore-unmatch .boltbrawl-parts style.css game-battle.js game-core.js game-render.js game-ui.js
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "BOLTBRAWL Phase 1: replace Clankdown with the single-file build"
+          git push
